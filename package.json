@@ -13,7 +13,8 @@
     "license": "MIT",
     "author": {
         "name": "VRCLearn",
-        "url": "https://github.com/VRCLearn"
+        "url": "https://github.com/VRCLearn",
+        "email": "vpm@vrclearn.com"
     },
     "repository": {
         "type": "git",
