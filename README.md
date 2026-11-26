@@ -1,13 +1,13 @@
 # InspectorDecorator
 
-Lightweight Unity Inspector shortcuts and personal favorites by VRCLearn. Unity **2022.3 or newer**; Editor only. Independent of HierarchyDecorator, ProjectDecorator and any game-specific SDK.
+Lightweight Unity Inspector shortcuts and personal favorites by VRCLearn, using HierarchyDecorator's compact component-popup and settings style. Unity **2022.3 or newer**; Editor only. Independent of HierarchyDecorator, ProjectDecorator and any game-specific SDK.
 
 ## Features
 
 - **Component shortcuts:** the native GameObject Inspector header shows a compact icon for each attached component. Click an icon to inspect that component in a separate window. Right-click it to add or remove a component favorite. Missing scripts are indicated without hiding Unity's own warnings.
-- **Fixed inspectors:** click **Inspect** in the header, or choose **Tools > InspectorDecorator > Inspect Selection**. Each window keeps its target when the main Unity selection changes. Open several targets side by side. **Use Selection** explicitly changes the target; **Locate** selects and pings it.
-- **Favorites:** use the header star for a GameObject, the component icon context menu for a component, or drag objects/assets/components into **Tools > InspectorDecorator > Favorites**. Search by name, type or path; click an item to locate it, or **Inspect** to open a fixed inspector. Use the arrows to reorder and **×** to remove. Clear search before reordering.
-- **Settings:** **Tools > InspectorDecorator > Settings**, also available in **Preferences > InspectorDecorator**. Both the header toolbar and the component row can be disabled independently. Restoring display defaults keeps favorites.
+- **Compact inspectors:** click a component icon or the Inspect icon in the header, or choose **Tools > InspectorDecorator > Inspect Selection**. The 420 px popup uses the same compact header, body spacing and theme colors as HierarchyDecorator. It keeps its target when selection changes. Click the pin or drag its title to keep it open; click away to close an unpinned popup. Native color, object, gradient and curve pickers can still be used. Open several pinned targets side by side.
+- **Favorites:** use the header star for a GameObject, the component icon context menu for a component, or drag objects/assets/components into **Tools > InspectorDecorator > Favorites**. Search by name, type or path; click a flat row to locate it, or use its hover Inspect icon / double-click to inspect it. Use the star to remove it. Right-click for inspection, reordering and removal; clear search before reordering. The plus icon adds the selection, and the list accepts dragged objects.
+- **Settings:** **Tools > InspectorDecorator > Settings**, also available in **Preferences > InspectorDecorator**. General and Visual tabs use the same sections, typography and spacing as HierarchyDecorator. Disable header/component shortcuts, hide the favorites button, or change disabled-icon dimming. The language selector supports Auto, English, Japanese, Korean, Traditional Chinese and Simplified Chinese. Restoring display defaults keeps favorites.
 
 Fixed inspectors use Unity's native `InspectorElement`, so IMGUI and UI Toolkit custom inspectors keep their original drawing and serialized editing behavior. The plugin does not install a global `CustomEditor`, replace the native Inspector or add runtime components. Multi-object Inspector editing remains native; extra shortcuts are shown only for a single GameObject.
 
@@ -37,4 +37,4 @@ Custom editors still control their own behavior and may rely on being hosted spe
 
 ## License
 
-[MIT](LICENSE.md). Implemented independently; no code or artwork from paid editor extensions is included.
+[MIT](LICENSE.md). Popup, settings and flat-list UI are adapted from [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator), originally created by Damian Slocombe (Wooshii); its copyright notice is retained. Copied artwork has independent asset GUIDs for coexistence. No code or artwork from paid editor extensions is included.

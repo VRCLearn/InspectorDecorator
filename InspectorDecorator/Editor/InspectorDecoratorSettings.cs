@@ -46,6 +46,8 @@ namespace InspectorDecorator.Editor
     {
         [SerializeField] internal bool showHeader = true;
         [SerializeField] internal bool showComponentShortcuts = true;
+        [SerializeField] internal bool showFavoritesButton = true;
+        [SerializeField] internal bool dimDisabledComponents = true;
         [SerializeField] private List<FavoriteEntry> favorites = new List<FavoriteEntry>();
         internal static event Action Changed;
         internal IReadOnlyList<FavoriteEntry> Favorites => favorites;

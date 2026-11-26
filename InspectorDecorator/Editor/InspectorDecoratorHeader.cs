@@ -7,57 +7,72 @@ namespace InspectorDecorator.Editor
     [InitializeOnLoad]
     internal static class InspectorDecoratorHeader
     {
-        internal static bool DrawingFocusedHeader;
-        static InspectorDecoratorHeader()
-        {
-            UnityEditor.Editor.finishedDefaultHeaderGUI += DrawHeader;
-        }
+        static InspectorDecoratorHeader() { UnityEditor.Editor.finishedDefaultHeaderGUI += DrawHeader; }
 
         private static void DrawHeader(UnityEditor.Editor editor)
         {
             var settings = InspectorDecoratorSettings.instance;
-            if (!settings.showHeader || DrawingFocusedHeader || editor == null || editor.targets.Length != 1 || !(editor.target is GameObject owner)) return;
-            using (new EditorGUILayout.HorizontalScope())
+            if (!settings.showHeader || editor == null || editor.targets.Length != 1 || !(editor.target is GameObject owner)) return;
+            Component[] components = settings.showComponentShortcuts ? owner.GetComponents<Component>() : new Component[0];
+            Rect row = GUILayoutUtility.GetRect(0f, 20f, GUILayout.ExpandWidth(true));
+            row.xMin += 4f;
+            row.xMax -= 4f;
+            float actionWidth = settings.showFavoritesButton ? 60f : 40f;
+            Rect starRect = new Rect(row.xMax - actionWidth, row.y, 20f, 20f);
+            bool favorite = settings.Contains(owner);
+            InspectorDecoratorStyle.Hover(starRect);
+            if (GUI.Button(starRect, new GUIContent(favorite ? "★" : "☆", SettingsLocalization.Text(favorite ? "Remove Bookmark" : "Bookmark Object")), InspectorDecoratorStyle.Star))
+                settings.ToggleFavorite(owner);
+            float inspectX = starRect.xMax;
+            if (settings.showFavoritesButton)
             {
-                if (GUILayout.Button(new GUIContent(settings.Contains(owner) ? "★" : "☆", "Add or remove this object from favorites"), EditorStyles.miniButton, GUILayout.Width(26)))
-                    settings.ToggleFavorite(owner);
-                if (GUILayout.Button(new GUIContent("Favorites", "Open InspectorDecorator favorites"), EditorStyles.miniButton))
-                    InspectorFavoritesWindow.Open();
-                if (GUILayout.Button(new GUIContent("Inspect", "Open a fixed inspector for this object"), EditorStyles.miniButton))
-                    FocusedInspectorWindow.Open(owner);
+                var favoritesRect = new Rect(inspectX, row.y, 20f, 20f);
+                if (InspectorDecoratorStyle.IconButton(favoritesRect, InspectorDecoratorStyle.Favorite, "Open Favorites")) InspectorFavoritesWindow.Open();
+                inspectX += 20f;
             }
-            if (!settings.showComponentShortcuts) return;
-            Component[] components = owner.GetComponents<Component>();
-            float width = Mathf.Max(120f, EditorGUIUtility.currentViewWidth - 38f);
-            int perRow = Mathf.Max(1, Mathf.FloorToInt(width / 25f));
-            for (int index = 0; index < components.Length; index += perRow)
+            Texture inspectIcon = EditorGUIUtility.FindTexture("UnityEditor.InspectorWindow");
+            if (inspectIcon == null) inspectIcon = EditorGUIUtility.FindTexture("ViewToolOrbit");
+            Rect inspectRect = new Rect(inspectX, row.y, 20f, 20f);
+            if (InspectorDecoratorStyle.IconButton(inspectRect, inspectIcon, "Inspect Object"))
+                FocusedInspectorWindow.Open(owner, FocusedInspectorWindow.GetAnchor(inspectRect));
+            int perRow = Mathf.Max(1, Mathf.FloorToInt((row.width - actionWidth) / 18f));
+            for (int index = 0; index < components.Length; index++)
             {
-                using (new EditorGUILayout.HorizontalScope())
+                if (index > 0 && index % perRow == 0)
                 {
-                    for (int slot = index; slot < Mathf.Min(index + perRow, components.Length); slot++)
-                    {
-                        Component component = components[slot];
-                        if (component == null)
-                        {
-                            GUILayout.Label(new GUIContent("!", "Missing script"), GUILayout.Width(23), GUILayout.Height(21));
-                            continue;
-                        }
-                        GUIContent icon = new GUIContent(EditorGUIUtility.ObjectContent(component, component.GetType()));
-                        icon.text = string.Empty;
-                        icon.tooltip = ObjectNames.GetInspectorTitle(component) + " — click to inspect; right-click for favorites";
-                        Rect rect = GUILayoutUtility.GetRect(23, 21, GUILayout.Width(23), GUILayout.Height(21));
-                        if (GUI.Button(rect, icon, EditorStyles.miniButton)) FocusedInspectorWindow.Open(component);
-                        if (Event.current.type == EventType.ContextClick && rect.Contains(Event.current.mousePosition))
-                        {
-                            var menu = new GenericMenu();
-                            Object target = component;
-                            menu.AddItem(new GUIContent("Inspect"), false, () => FocusedInspectorWindow.Open(target));
-                            menu.AddItem(new GUIContent("Favorite"), settings.Contains(target), () => settings.ToggleFavorite(target));
-                            menu.ShowAsContext();
-                            Event.current.Use();
-                        }
-                    }
-                    GUILayout.FlexibleSpace();
+                    row = GUILayoutUtility.GetRect(0f, 20f, GUILayout.ExpandWidth(true));
+                    row.xMin += 4f;
+                }
+                Rect rect = new Rect(row.x + (index % perRow) * 18f, row.y + 2f, 16f, 16f);
+                Component component = components[index];
+                if (component == null)
+                {
+                    GUI.Label(rect, SettingsLocalization.Icon("console.warnicon", "Missing Script"), InspectorDecoratorStyle.ComponentIcon);
+                    continue;
+                }
+                InspectorDecoratorStyle.Hover(rect);
+                var icon = new GUIContent(EditorGUIUtility.ObjectContent(component, component.GetType()));
+                icon.text = string.Empty;
+                icon.tooltip = ObjectNames.GetInspectorTitle(component) + " — " + SettingsLocalization.Text("Inspect Component") + " — " + SettingsLocalization.Text("Right-click for favorites");
+                Color color = GUI.color;
+                if (settings.dimDisabledComponents && EditorUtility.GetObjectEnabled(component) == 0) GUI.color = color * new Color(1f, 1f, 1f, 0.4f);
+                GUI.Label(rect, icon, InspectorDecoratorStyle.ComponentIcon);
+                GUI.color = color;
+                Event evt = Event.current;
+                if (evt.type == EventType.MouseDown && evt.button == 0 && rect.Contains(evt.mousePosition))
+                {
+                    evt.Use();
+                    FocusedInspectorWindow.Open(component, FocusedInspectorWindow.GetAnchor(rect));
+                }
+                if (evt.type == EventType.ContextClick && rect.Contains(evt.mousePosition))
+                {
+                    var menu = new GenericMenu();
+                    Object target = component;
+                    Vector2 anchor = FocusedInspectorWindow.GetAnchor(rect);
+                    menu.AddItem(SettingsLocalization.Content("Inspect"), false, () => FocusedInspectorWindow.Open(target, anchor));
+                    menu.AddItem(SettingsLocalization.Content("Bookmark Object"), settings.Contains(target), () => settings.ToggleFavorite(target));
+                    menu.ShowAsContext();
+                    evt.Use();
                 }
             }
         }

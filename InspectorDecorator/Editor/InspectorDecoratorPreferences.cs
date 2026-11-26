@@ -1,3 +1,4 @@
+// Adapted from HierarchyDecorator. Copyright (c) 2020 - 2024 Damian Slocombe.
 using UnityEditor;
 using UnityEngine;
 
@@ -5,6 +6,7 @@ namespace InspectorDecorator.Editor
 {
     internal static class InspectorDecoratorPreferences
     {
+        private static int selectedTabIndex;
         [MenuItem("Tools/InspectorDecorator/Settings", false, 100)]
         private static void OpenSettings() { SettingsService.OpenUserPreferences("Preferences/InspectorDecorator"); }
         [SettingsProvider]
@@ -17,25 +19,70 @@ namespace InspectorDecorator.Editor
                 keywords = new[] { "Inspector", "Components", "Favorites", "Shortcuts" }
             };
         }
+
         private static void DrawSettings()
         {
             var settings = InspectorDecoratorSettings.instance;
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("InspectorDecorator", EditorStyles.boldLabel);
-            EditorGUI.BeginChangeCheck();
-            settings.showHeader = EditorGUILayout.Toggle("Show header shortcuts", settings.showHeader);
-            using (new EditorGUI.DisabledScope(!settings.showHeader))
-                settings.showComponentShortcuts = EditorGUILayout.Toggle("Show component icons", settings.showComponentShortcuts);
-            if (EditorGUI.EndChangeCheck()) settings.SaveSettings();
-            EditorGUILayout.Space();
-            EditorGUILayout.HelpBox("Favorites and preferences are personal to this Unity project and stored in UserSettings/InspectorDecorator.asset.", MessageType.Info);
-            if (GUILayout.Button("Open Favorites", GUILayout.Width(150))) InspectorFavoritesWindow.Open();
-            if (GUILayout.Button("Restore Default Settings…", GUILayout.Width(190)) && EditorUtility.DisplayDialog("Restore Default Settings", "Restore InspectorDecorator display settings? Favorites will be kept.", "Restore", "Cancel"))
+            bool restore;
+            using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Padding))
             {
-                settings.showHeader = true;
-                settings.showComponentShortcuts = true;
-                settings.SaveSettings();
+                SettingsLocalization.DrawLanguageSelector();
+                using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Inspector Settings"), InspectorDecoratorStyle.Title);
+                        GUILayout.FlexibleSpace();
+                        if (GUILayout.Button(SettingsLocalization.Text("GitHub Repository"), EditorStyles.miniButtonLeft))
+                            Application.OpenURL("https://github.com/VRCLearn/InspectorDecorator/");
+                        restore = GUILayout.Button(SettingsLocalization.Text("Restore Default Settings"), EditorStyles.miniButtonRight);
+                    }
+                    GUILayout.Space(9f);
+                    var tabs = new[]
+                    {
+                        new GUIContent(SettingsLocalization.Text("General"), EditorGUIUtility.IconContent("d_CustomTool").image),
+                        new GUIContent(SettingsLocalization.Text("Visual"), EditorGUIUtility.IconContent("d_InputField Icon").image)
+                    };
+                    selectedTabIndex = GUILayout.SelectionGrid(selectedTabIndex, tabs, 2, InspectorDecoratorStyle.Tabs);
+                }
+                EditorGUI.BeginChangeCheck();
+                using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
+                {
+                    if (selectedTabIndex == 0)
+                    {
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Inspector Toolbar"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                        settings.showHeader = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Header Shortcuts"), settings.showHeader);
+                        using (new EditorGUI.DisabledScope(!settings.showHeader))
+                            settings.showFavoritesButton = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Favorites Button"), settings.showFavoritesButton);
+                        GUILayout.Space(9f);
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Component Icons"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                        settings.showComponentShortcuts = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Component Icons"), settings.showComponentShortcuts);
+                        GUILayout.Space(9f);
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Favorites"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                        if (GUILayout.Button(SettingsLocalization.Text("Open Favorites"), EditorStyles.miniButton)) InspectorFavoritesWindow.Open();
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Personal favorites are saved in UserSettings/InspectorDecorator.asset."), EditorStyles.wordWrappedMiniLabel);
+                    }
+                    else
+                    {
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Icons"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                        settings.dimDisabledComponents = EditorGUILayout.Toggle(SettingsLocalization.Content("Dim Disabled Components"), settings.dimDisabledComponents);
+                    }
+                }
+                if (EditorGUI.EndChangeCheck()) settings.SaveSettings();
             }
+            if (restore) RestoreDefaults();
+        }
+
+        [MenuItem("Tools/InspectorDecorator/Restore Default Settings…", false, 110)]
+        private static void RestoreDefaults()
+        {
+            if (!EditorUtility.DisplayDialog(SettingsLocalization.Text("Restore Default Settings"), SettingsLocalization.Text("Restore the default Inspector settings? Favorites will be kept."), SettingsLocalization.Text("Restore"), SettingsLocalization.Text("Cancel"))) return;
+            var settings = InspectorDecoratorSettings.instance;
+            settings.showHeader = true;
+            settings.showComponentShortcuts = true;
+            settings.showFavoritesButton = true;
+            settings.dimDisabledComponents = true;
+            settings.SaveSettings();
         }
     }
 }
