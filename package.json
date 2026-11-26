@@ -1,0 +1,28 @@
+{
+    "name": "com.vrclearn.inspectordecorator",
+    "displayName": "InspectorDecorator",
+    "version": "0.1.0",
+    "unity": "2022.3",
+    "description": "Lightweight Inspector component shortcuts, fixed inspectors and personal favorites for Unity.",
+    "keywords": [
+        "editor",
+        "inspector",
+        "favorites",
+        "workflow"
+    ],
+    "license": "MIT",
+    "author": {
+        "name": "VRCLearn",
+        "url": "https://github.com/VRCLearn"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VRCLearn/InspectorDecorator.git"
+    },
+    "documentationUrl": "https://github.com/VRCLearn/InspectorDecorator#readme",
+    "bugs": {
+        "url": "https://github.com/VRCLearn/InspectorDecorator/issues"
+    },
+    "dependencies": {},
+    "vpmDependencies": {}
+}
