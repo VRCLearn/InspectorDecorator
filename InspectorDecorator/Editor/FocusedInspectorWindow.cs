@@ -1,4 +1,4 @@
-// Adapted from HierarchyDecorator. Copyright (c) 2020 - 2024 Damian Slocombe.
+// Copyright (c) 2026 VRCLearn.
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -25,6 +25,7 @@ namespace InspectorDecorator.Editor
         private static FocusedInspectorWindow transientWindow;
         private static GUIStyle closeButtonStyle;
         private static GUIContent closeButtonContent;
+        private static bool closeButtonDarkSkin;
         private static Texture2D pinArtwork;
         private static readonly GUIContent PinContent = SettingsLocalization.Content(string.Empty, "Pin");
         private static readonly GUIContent UnpinContent = SettingsLocalization.Content(string.Empty, "Unpin");
@@ -38,6 +39,7 @@ namespace InspectorDecorator.Editor
         [SerializeField] private Object inspectedObject;
         [SerializeField] private string globalId;
         private readonly System.Collections.Generic.List<UnityEditor.Editor> childEditors = new System.Collections.Generic.List<UnityEditor.Editor>();
+        private readonly System.Collections.Generic.Dictionary<int, bool> componentExpanded = new System.Collections.Generic.Dictionary<int, bool>();
         private ScrollView body;
         private int structureHash;
         private bool showingTarget;
@@ -222,11 +224,16 @@ namespace InspectorDecorator.Editor
                     if (editor == null) continue;
                     childEditors.Add(editor);
                     var content = new InspectorElement(editor);
-                    bool expanded = true;
+                    int componentId = child.GetInstanceID();
+                    bool expanded = !componentExpanded.TryGetValue(componentId, out bool previousExpanded) || previousExpanded;
+                    content.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;
                     group.Add(new IMGUIContainer(() =>
                     {
                         if (child == null) return;
-                        expanded = EditorGUILayout.InspectorTitlebar(expanded, child);
+                        bool nextExpanded = EditorGUILayout.InspectorTitlebar(expanded, child);
+                        if (nextExpanded == expanded) return;
+                        expanded = nextExpanded;
+                        componentExpanded[componentId] = expanded;
                         content.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;
                     }));
                     group.Add(content);
@@ -392,13 +399,15 @@ namespace InspectorDecorator.Editor
             if (Event.current.type == EventType.Repaint)
                 DrawPin(pinArea.center, pinned);
 
-            int enabled = inspectedObject is GameObject owner ? (owner.activeSelf ? 1 : 0) : inspectedObject != null ? EditorUtility.GetObjectEnabled(inspectedObject) : -1;
+            int enabled = GetTargetEnabledState(inspectedObject);
             float titleX = 7f;
             if (enabled != -1)
             {
-                bool active = EditorGUI.Toggle(new Rect(7f, 4f, 16f, 16f), enabled != 0);
-                if (active != (enabled != 0))
-                    SetObjectEnabled(active);
+                using (new EditorGUI.DisabledScope((inspectedObject.hideFlags & HideFlags.NotEditable) != 0))
+                {
+                    bool active = EditorGUI.Toggle(new Rect(7f, 4f, 16f, 16f), enabled != 0);
+                    if (active != (enabled != 0)) SetObjectEnabled(active);
+                }
                 titleX = 26f;
             }
 
@@ -415,9 +424,11 @@ namespace InspectorDecorator.Editor
 
         private static bool DrawCloseButton(Rect rect)
         {
-            if (closeButtonContent == null)
+            bool dark = EditorGUIUtility.isProSkin;
+            if (closeButtonContent == null || closeButtonDarkSkin != dark)
             {
-                var icon = EditorGUIUtility.FindTexture(EditorGUIUtility.isProSkin ? "d_winbtn_win_close" : "winbtn_win_close");
+                closeButtonDarkSkin = dark;
+                var icon = EditorGUIUtility.FindTexture(dark ? "d_winbtn_win_close" : "winbtn_win_close");
                 closeButtonContent = icon != null ? new GUIContent(icon, SettingsLocalization.Text("Close")) : new GUIContent("×", SettingsLocalization.Text("Close"));
                 closeButtonStyle = new GUIStyle(EditorStyles.label)
                 {
@@ -426,6 +437,7 @@ namespace InspectorDecorator.Editor
                 };
             }
 
+            closeButtonContent.tooltip = SettingsLocalization.Text("Close");
             DrawHeaderActionHover(rect);
             return GUI.Button(rect, closeButtonContent, closeButtonStyle);
         }
@@ -583,15 +595,24 @@ namespace InspectorDecorator.Editor
             }
         }
 
-        private void SetObjectEnabled(bool value)
+        internal static int GetTargetEnabledState(Object target)
         {
-            if (inspectedObject == null) return;
-            Undo.RecordObject(inspectedObject, value ? "Enable Component" : "Disable Component");
-            if (inspectedObject is GameObject owner) owner.SetActive(value);
-            else EditorUtility.SetObjectEnabled(inspectedObject, value);
-            if (PrefabUtility.IsPartOfPrefabInstance(inspectedObject))
-                PrefabUtility.RecordPrefabInstancePropertyModifications(inspectedObject);
+            if (target == null) return -1;
+            return target is GameObject owner ? (owner.activeSelf ? 1 : 0) : EditorUtility.GetObjectEnabled(target);
         }
+
+        internal static void SetTargetEnabled(Object target, bool value)
+        {
+            int state = GetTargetEnabledState(target);
+            if (state == -1 || (target.hideFlags & HideFlags.NotEditable) != 0 || (state != 0) == value) return;
+            Undo.RecordObject(target, value ? "Enable Component" : "Disable Component");
+            if (target is GameObject owner) owner.SetActive(value);
+            else EditorUtility.SetObjectEnabled(target, value);
+            if (PrefabUtility.IsPartOfPrefabInstance(target))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+        }
+
+        private void SetObjectEnabled(bool value) { SetTargetEnabled(inspectedObject, value); }
 
         private void OnEnable()
         {

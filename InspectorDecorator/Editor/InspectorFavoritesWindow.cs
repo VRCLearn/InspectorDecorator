@@ -1,4 +1,4 @@
-// Adapted from HierarchyDecorator scene chooser. Copyright (c) 2020 - 2024 Damian Slocombe.
+// Copyright (c) 2026 VRCLearn.
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -17,6 +17,8 @@ namespace InspectorDecorator.Editor
         private string notice;
         private int selectedIndex = -1;
         private bool focusSearch = true;
+        private string draggingId;
+        private Vector2 pressPosition;
         private const float RowHeight = 18f;
 
         [MenuItem("Tools/InspectorDecorator/Favorites", false, 0)]
@@ -48,27 +50,33 @@ namespace InspectorDecorator.Editor
             if (searchField == null) searchField = new SearchField();
             var settings = InspectorDecoratorSettings.instance;
             if (focusSearch) { searchField.SetFocus(); focusSearch = false; }
-            Rect searchRect = new Rect(6f, 6f, position.width - 38f, 20f);
-            string nextSearch = searchField.OnGUI(searchRect, search);
-            if (nextSearch != search) { search = nextSearch; scroll = Vector2.zero; selectedIndex = -1; }
-            if (InspectorDecoratorStyle.IconButton(new Rect(position.width - 26f, 6f, 20f, 20f), InspectorDecoratorStyle.Add, "Add Selection"))
-                AddTargets(Selection.objects);
             float top = 31f;
+            float noticeHeight = 0f;
             if (!string.IsNullOrEmpty(notice))
             {
-                GUI.Label(new Rect(6f, top, position.width - 12f, 20f), notice, EditorStyles.miniLabel);
-                top += 20f;
+                float measured = InspectorDecoratorStyle.Notice.CalcHeight(new GUIContent(notice), Mathf.Max(1f, position.width - 12f));
+                noticeHeight = Mathf.Clamp(measured, 20f, Mathf.Max(20f, position.height - 80f));
+                top += noticeHeight + 4f;
             }
-            Rect viewport = new Rect(2f, top, position.width - 4f, position.height - top - 2f);
+            Rect viewport = new Rect(2f, top, position.width - 4f, Mathf.Max(0f, position.height - top - 2f));
             var entries = settings.Favorites;
-            filtered.Clear();
-            for (int index = 0; index < entries.Count; index++)
+            Filter(entries);
+            // The search field retains focus while Up/Down navigate the results, as in HierarchyDecorator.
+            HandleKeyboard(viewport);
+            HandleRowDrag();
+            Rect searchRect = new Rect(6f, 6f, position.width - 38f, 20f);
+            string nextSearch = searchField.OnGUI(searchRect, search);
+            if (nextSearch != search)
             {
-                var entry = entries[index];
-                Object target = entry.Resolve();
-                string title = GetTitle(entry, target);
-                if (string.IsNullOrEmpty(search) || (title + " " + entry.typeName + " " + entry.CurrentLocation).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) filtered.Add(index);
+                search = nextSearch;
+                scroll = Vector2.zero;
+                selectedIndex = -1;
+                Filter(entries);
             }
+            if (InspectorDecoratorStyle.IconButton(new Rect(position.width - 26f, 6f, 20f, 20f), InspectorDecoratorStyle.Add, "Add Selection"))
+                AddTargets(Selection.objects);
+            if (noticeHeight > 0f)
+                GUI.Label(new Rect(6f, 31f, position.width - 12f, noticeHeight), new GUIContent(notice, notice), InspectorDecoratorStyle.Notice);
             if (filtered.Count == 0)
             {
                 Rect empty = new Rect(viewport.x + 6f, viewport.y + 8f, viewport.width - 12f, 20f);
@@ -78,7 +86,6 @@ namespace InspectorDecorator.Editor
             }
             else
             {
-                HandleKeyboard();
                 bool needsScroll = filtered.Count * RowHeight > viewport.height;
                 Rect content = new Rect(0, 0, viewport.width - (needsScroll ? 15f : 0f), filtered.Count * RowHeight);
                 bool mouseInViewport = viewport.Contains(Event.current.mousePosition);
@@ -93,6 +100,20 @@ namespace InspectorDecorator.Editor
             }
             HandleDrop(viewport);
             if (Event.current.type == EventType.MouseMove) Repaint();
+        }
+
+        private void Filter(IReadOnlyList<FavoriteEntry> entries)
+        {
+            filtered.Clear();
+            for (int index = 0; index < entries.Count; index++)
+            {
+                FavoriteEntry entry = entries[index];
+                Object target = entry.Resolve();
+                string title = GetTitle(entry, target);
+                if (string.IsNullOrEmpty(search) || (title + " " + entry.typeName + " " + entry.CurrentLocation).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                    filtered.Add(index);
+            }
+            if (selectedIndex >= filtered.Count) selectedIndex = filtered.Count - 1;
         }
 
         private static string GetTitle(FavoriteEntry entry, Object target)
@@ -137,6 +158,8 @@ namespace InspectorDecorator.Editor
             if (hovered && evt.type == EventType.MouseDown && evt.button == 0 && labelRect.Contains(evt.mousePosition))
             {
                 selectedIndex = row;
+                draggingId = target != null ? entry.globalId : null;
+                pressPosition = GUIUtility.GUIToScreenPoint(evt.mousePosition);
                 evt.Use();
                 if (target != null)
                 {
@@ -174,13 +197,17 @@ namespace InspectorDecorator.Editor
         }
         private static void RemoveById(string identity) { InspectorDecoratorSettings.instance.RemoveFavorite(FindById(identity)); }
         private static void MoveById(string identity, int offset) { InspectorDecoratorSettings.instance.MoveFavorite(FindById(identity), offset); }
-        private void HandleKeyboard()
+        private void HandleKeyboard(Rect viewport)
         {
             Event evt = Event.current;
             if (evt.type != EventType.KeyDown || filtered.Count == 0) return;
             if (evt.keyCode == KeyCode.UpArrow || evt.keyCode == KeyCode.DownArrow)
             {
                 selectedIndex = Mathf.Clamp(selectedIndex + (evt.keyCode == KeyCode.DownArrow ? 1 : -1), 0, filtered.Count - 1);
+                float top = selectedIndex * RowHeight;
+                if (top < scroll.y) scroll.y = top;
+                if (top + RowHeight > scroll.y + viewport.height) scroll.y = top + RowHeight - viewport.height;
+                scroll.y = Mathf.Clamp(scroll.y, 0f, Mathf.Max(0f, filtered.Count * RowHeight - viewport.height));
                 evt.Use(); Repaint();
             }
             if ((evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter) && selectedIndex >= 0 && selectedIndex < filtered.Count)
@@ -190,13 +217,37 @@ namespace InspectorDecorator.Editor
                 evt.Use();
             }
         }
+        private void OnLostFocus() { draggingId = null; }
+
+        private void HandleRowDrag()
+        {
+            Event evt = Event.current;
+            if (evt.type == EventType.MouseDown || evt.rawType == EventType.MouseUp || evt.type == EventType.DragExited ||
+                (evt.type == EventType.KeyDown && evt.keyCode == KeyCode.Escape))
+                draggingId = null;
+            if (evt.type != EventType.MouseDrag || evt.button != 0 || string.IsNullOrEmpty(draggingId)) return;
+            if ((GUIUtility.GUIToScreenPoint(evt.mousePosition) - pressPosition).sqrMagnitude < 16f) return;
+            int index = FindById(draggingId);
+            draggingId = null;
+            if (index < 0) return;
+            Object target = InspectorDecoratorSettings.instance.Favorites[index].Resolve();
+            if (target == null) return;
+            DragAndDrop.PrepareStartDrag();
+            DragAndDrop.objectReferences = new[] { target };
+            DragAndDrop.StartDrag(target.name);
+            evt.Use();
+        }
+
         private void Defer(Action action) { EditorApplication.delayCall += () => { action(); if (this != null) Repaint(); }; }
         private void HandleDrop(Rect rect)
         {
             Event evt = Event.current;
             if (!rect.Contains(evt.mousePosition) || (evt.type != EventType.DragUpdated && evt.type != EventType.DragPerform)) return;
-            DragAndDrop.visualMode = DragAndDrop.objectReferences.Length > 0 ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.Rejected;
-            if (evt.type == EventType.DragPerform)
+            bool eligible = false;
+            foreach (Object target in DragAndDrop.objectReferences)
+                if (InspectorDecoratorSettings.CanAddFavorite(target, out _)) { eligible = true; break; }
+            DragAndDrop.visualMode = eligible ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
+            if (eligible && evt.type == EventType.DragPerform)
             {
                 Object[] targets = DragAndDrop.objectReferences;
                 DragAndDrop.AcceptDrag();

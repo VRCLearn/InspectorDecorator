@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Align component shortcuts with HierarchyDecorator: plain click toggles native-enabled components, Alt-click inspects, and Ctrl/Shift/Command clicks remain native.
+- Centralize display-default restoration, keep favorites, and return to the General settings tab.
+- Keep component foldouts when a fixed GameObject inspector rebuilds its contents.
+
+### Fixed
+
+- Scroll keyboard-selected favorite rows into view while the search field keeps focus.
+- Reject invalid favorite drops before accepting them and allow dragging saved references out of the list.
+- Keep existing scene favorites checked and removable during Play Mode while rejecting new runtime scene favorites.
+- Preserve native enable eligibility, read-only protection, Undo and prefab override recording.
+- Refresh close-button language and theme hints and share the language preference with other UnityDecorator tools.
+
+
 ## 0.1.0 — Unreleased
 
 - Add native Inspector header component shortcuts and a GameObject favorite star.

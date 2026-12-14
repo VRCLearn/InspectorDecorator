@@ -46,6 +46,7 @@ namespace InspectorDecorator.Editor
     {
         [SerializeField] internal bool showHeader = true;
         [SerializeField] internal bool showComponentShortcuts = true;
+        [SerializeField] internal bool clickToToggleComponent = true;
         [SerializeField] internal bool showFavoritesButton = true;
         [SerializeField] internal bool dimDisabledComponents = true;
         [SerializeField] private List<FavoriteEntry> favorites = new List<FavoriteEntry>();
@@ -104,11 +105,6 @@ namespace InspectorDecorator.Editor
                 GameObject owner = target as GameObject;
                 if (target is Component component) owner = component.gameObject;
                 if (owner == null) { reason = "This object cannot be saved as a favorite."; return false; }
-                if (EditorApplication.isPlayingOrWillChangePlaymode)
-                {
-                    reason = "Add scene favorites in Edit Mode, after saving the scene.";
-                    return false;
-                }
                 if (!owner.scene.IsValid() || string.IsNullOrEmpty(owner.scene.path))
                 {
                     reason = "Save the scene before adding its objects or components to favorites.";
@@ -138,17 +134,45 @@ namespace InspectorDecorator.Editor
             return favorites.Exists(favorite => favorite.globalId == entry.globalId);
         }
 
-        internal bool TryAddFavorite(Object target, out string reason)
+        internal void RestoreDisplayDefaults()
         {
-            if (!TryDescribe(target, out var entry, out reason)) return false;
-            if (favorites.Exists(favorite => favorite.globalId == entry.globalId)) return false;
+            showHeader = true;
+            showComponentShortcuts = true;
+            clickToToggleComponent = true;
+            showFavoritesButton = true;
+            dimDisabledComponents = true;
+            SaveSettings();
+        }
+
+        internal static bool CanAddFavorite(Object target, out string reason)
+        {
+            return TryDescribe(target, out _, out reason) && CanAddDescribedTarget(target, out reason);
+        }
+
+        private static bool CanAddDescribedTarget(Object target, out string reason)
+        {
+            reason = string.Empty;
+            if (EditorUtility.IsPersistent(target)) return true;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                reason = "Add scene favorites in Edit Mode, after saving the scene.";
+                return false;
+            }
             GameObject owner = target as GameObject;
             if (target is Component component) owner = component.gameObject;
-            if (!EditorUtility.IsPersistent(target) && owner != null && owner.scene.isDirty)
+            if (owner != null && owner.scene.isDirty)
             {
                 reason = "Save scene changes before adding new favorites so their identity can be restored.";
                 return false;
             }
+            return true;
+        }
+
+        internal bool TryAddFavorite(Object target, out string reason)
+        {
+            if (!TryDescribe(target, out var entry, out reason)) return false;
+            if (favorites.Exists(favorite => favorite.globalId == entry.globalId)) return false;
+            if (!CanAddDescribedTarget(target, out reason)) return false;
             favorites.Add(entry);
             SaveSettings();
             return true;

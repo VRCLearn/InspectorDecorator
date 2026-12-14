@@ -26,6 +26,14 @@ namespace InspectorDecoratorValidation
         }
         private static string Id(object entry) { return (string)entry.GetType().GetField("globalId", Flags).GetValue(entry); }
 
+        private static bool CanAdd(Type settingsType, Object target, out string reason)
+        {
+            object[] arguments = { target, null };
+            bool allowed = (bool)settingsType.GetMethod("CanAddFavorite", Flags).Invoke(null, arguments);
+            reason = (string)arguments[1];
+            return allowed;
+        }
+
         public static void Run()
         {
             Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(item => item.GetName().Name == "VRCLearn.InspectorDecorator.Editor");
@@ -54,10 +62,14 @@ namespace InspectorDecoratorValidation
                 fixtureScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 SceneManager.SetActiveScene(fixtureScene);
                 var owner = new GameObject("Inspector Favorite");
+                Check(!CanAdd(settingsType, owner, out string eligibilityReason), "Unsaved scene must fail the non-mutating add eligibility check.");
+                Check(!string.IsNullOrEmpty(eligibilityReason), "Eligibility rejection must explain why.");
                 object[] addArguments = { owner, null };
                 Check(!(bool)Invoke(settings, "TryAddFavorite", addArguments), "Unsaved-scene favorite must be rejected.");
                 Check(!string.IsNullOrEmpty((string)addArguments[1]), "Rejected favorites must explain why.");
                 Check(EditorSceneManager.SaveScene(fixtureScene, scenePath), "Could not save fixture scene.");
+                Check(CanAdd(settingsType, owner, out _) && CanAdd(settingsType, owner.transform, out _), "Saved scene objects and components must have add eligibility.");
+                Check(favorites.Count == 0 && !fixtureScene.isDirty, "Eligibility checks mutated favorites or dirtied the saved scene.");
                 Check((bool)Invoke(settings, "TryAddFavorite", new object[] { owner, null }), "Saved scene object was rejected.");
                 Check((bool)Invoke(settings, "TryAddFavorite", new object[] { owner.transform, null }), "Saved component was rejected.");
                 Check(!fixtureScene.isDirty, "Adding favorites dirtied the fixture scene.");
@@ -67,6 +79,7 @@ namespace InspectorDecoratorValidation
                 var fresh = new GameObject("Unsaved New Object");
                 EditorSceneManager.MarkSceneDirty(fixtureScene);
                 Check(fixtureScene.isDirty, "Dirty-scene rejection requires a dirty fixture scene.");
+                Check(!CanAdd(settingsType, fresh, out _) && !CanAdd(settingsType, fresh.transform, out _), "Dirty-scene objects and components must fail add eligibility.");
                 Check(!(bool)Invoke(settings, "TryAddFavorite", new object[] { fresh, null }), "New object in a dirty saved scene must be rejected.");
                 Check(!(bool)Invoke(settings, "TryAddFavorite", new object[] { fresh.transform, null }), "New component in a dirty saved scene must be rejected.");
                 Check((bool)Invoke(settings, "Contains", owner), "Dirty scene hid an existing favorite.");
@@ -76,9 +89,24 @@ namespace InspectorDecoratorValidation
                 string prefabPath = folder + "/Favorite.prefab";
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(owner, prefabPath);
                 Check(prefab != null, "Could not save prefab fixture.");
+                Check(CanAdd(settingsType, prefab, out _) && CanAdd(settingsType, prefab.transform, out _), "Saved prefab assets and components must have add eligibility.");
+                var runtimeOnly = new Texture2D(1, 1);
+                try
+                {
+                    Check(!CanAdd(settingsType, runtimeOnly, out eligibilityReason), "Runtime-only objects must fail add eligibility.");
+                    Check(!string.IsNullOrEmpty(eligibilityReason), "Runtime-only rejection must explain why.");
+                }
+                finally { Object.DestroyImmediate(runtimeOnly); }
                 Check((bool)Invoke(settings, "TryAddFavorite", new object[] { prefab, null }), "Prefab asset was rejected.");
                 Check((bool)Invoke(settings, "TryAddFavorite", new object[] { prefab.transform, null }), "Prefab component was rejected.");
                 Check(favorites.Count == 4, "Expected independent object, component, prefab and prefab-component favorites.");
+                string[] originalFavoriteIds = favorites.Cast<object>().Select(Id).ToArray();
+                string[] displaySettings = { "showHeader", "showComponentShortcuts", "showFavoritesButton", "dimDisabledComponents", "clickToToggleComponent" };
+                foreach (string name in displaySettings) settingsType.GetField(name, Flags).SetValue(settings, false);
+                Invoke(settings, "RestoreDisplayDefaults");
+                Check(displaySettings.All(name => (bool)settingsType.GetField(name, Flags).GetValue(settings)), "Restoring display defaults must enable all five options, including click-to-toggle.");
+                var restoredFavorites = (IList)settingsType.GetProperty("Favorites", Flags).GetValue(settings);
+                Check(restoredFavorites.Cast<object>().Select(Id).SequenceEqual(originalFavoriteIds), "Restoring display defaults changed favorite identities or order.");
                 string objectId = Id(favorites[0]);
                 string componentId = Id(favorites[1]);
                 Invoke(settings, "MoveFavorite", 0, 1);

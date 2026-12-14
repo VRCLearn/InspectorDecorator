@@ -53,16 +53,27 @@ namespace InspectorDecorator.Editor
                 InspectorDecoratorStyle.Hover(rect);
                 var icon = new GUIContent(EditorGUIUtility.ObjectContent(component, component.GetType()));
                 icon.text = string.Empty;
-                icon.tooltip = ObjectNames.GetInspectorTitle(component) + " — " + SettingsLocalization.Text("Inspect Component") + " — " + SettingsLocalization.Text("Right-click for favorites");
+                int enabledState = FocusedInspectorWindow.GetTargetEnabledState(component);
+                string actionHint = settings.clickToToggleComponent && enabledState != -1
+                    ? "Click to toggle; Alt-click to inspect." : "Alt-click to inspect.";
+                icon.tooltip = ObjectNames.GetInspectorTitle(component) + " — " + SettingsLocalization.Text(actionHint) + " — " + SettingsLocalization.Text("Right-click for favorites");
                 Color color = GUI.color;
-                if (settings.dimDisabledComponents && EditorUtility.GetObjectEnabled(component) == 0) GUI.color = color * new Color(1f, 1f, 1f, 0.4f);
+                if (settings.dimDisabledComponents && enabledState == 0) GUI.color = color * new Color(1f, 1f, 1f, 0.4f);
                 GUI.Label(rect, icon, InspectorDecoratorStyle.ComponentIcon);
                 GUI.color = color;
                 Event evt = Event.current;
-                if (evt.type == EventType.MouseDown && evt.button == 0 && rect.Contains(evt.mousePosition))
+                if (evt.type == EventType.MouseDown && evt.button == 0 && !evt.shift && !evt.control && !evt.command && rect.Contains(evt.mousePosition))
                 {
-                    evt.Use();
-                    FocusedInspectorWindow.Open(component, FocusedInspectorWindow.GetAnchor(rect));
+                    if (evt.alt)
+                    {
+                        evt.Use();
+                        FocusedInspectorWindow.Open(component, FocusedInspectorWindow.GetAnchor(rect));
+                    }
+                    else if (settings.clickToToggleComponent && enabledState != -1 && (component.hideFlags & HideFlags.NotEditable) == 0)
+                    {
+                        evt.Use();
+                        FocusedInspectorWindow.SetTargetEnabled(component, enabledState == 0);
+                    }
                 }
                 if (evt.type == EventType.ContextClick && rect.Contains(evt.mousePosition))
                 {

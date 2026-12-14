@@ -1,4 +1,4 @@
-// Adapted from HierarchyDecorator. Copyright (c) 2020 - 2024 Damian Slocombe.
+// Copyright (c) 2026 VRCLearn.
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -19,7 +19,8 @@ namespace InspectorDecorator.Editor
     [InitializeOnLoad]
     internal static class SettingsLocalization
     {
-        private const string PreferenceKey = "com.vrclearn.inspectordecorator.language";
+        private const string PreferenceKey = "com.vrclearn.unitydecorator.language";
+        private const string LanguageListeners = PreferenceKey + ".listeners";
         private static readonly string[] LanguageCodes = { "auto", "en", "ja", "ko", "zh-Hant", "zh-Hans" };
         private static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
@@ -43,6 +44,10 @@ namespace InspectorDecorator.Editor
             { "Show Favorites Button", new[] { "お気に入りボタンを表示", "즐겨찾기 버튼 표시", "顯示收藏按鈕", "显示收藏按钮" } },
             { "Component Icons", new[] { "コンポーネントアイコン", "컴포넌트 아이콘", "元件圖示", "组件图标" } },
             { "Show Component Icons", new[] { "コンポーネントアイコンを表示", "컴포넌트 아이콘 표시", "顯示元件圖示", "显示组件图标" } },
+            { "Click To Toggle Component", new[] { "クリックでコンポーネントを切り替え", "클릭으로 컴포넌트 전환", "點擊切換元件", "点击切换组件" } },
+            { "Will clicking the icon toggle the component", new[] { "アイコンをクリックしてコンポーネントの有効状態を切り替えます。", "아이콘을 클릭하여 컴포넌트의 활성 상태를 전환합니다.", "點擊圖示以切換元件的啟用狀態。", "点击图标以切换组件的启用状态。" } },
+            { "Click to toggle; Alt-click to inspect.", new[] { "クリックで切り替え、Alt+クリックで検査。", "클릭하여 전환하고 Alt+클릭하여 검사합니다.", "點擊切換，Alt+點擊檢視。", "点击切换，Alt+点击检查。" } },
+            { "Alt-click to inspect.", new[] { "Alt+クリックで検査。", "Alt+클릭하여 검사합니다.", "Alt+點擊檢視。", "Alt+点击检查。" } },
             { "Dim Disabled Components", new[] { "無効なコンポーネントを暗くする", "비활성 컴포넌트 흐리게", "淡化停用的元件", "淡化禁用的组件" } },
             { "Favorites", new[] { "お気に入り", "즐겨찾기", "收藏", "收藏" } },
             { "Inspector Favorites", new[] { "Inspector のお気に入り", "Inspector 즐겨찾기", "Inspector 收藏", "Inspector 收藏" } },
@@ -80,12 +85,22 @@ namespace InspectorDecorator.Editor
         {
             // A first GUI access can happen while DockArea is being serialized.
             // Read EditorPrefs on the next editor tick, never in the type initializer.
-            EditorApplication.delayCall += InitializeLanguage;
+            EditorApplication.update += InitializeLanguage;
         }
 
         private static void InitializeLanguage()
         {
+            EditorApplication.update -= InitializeLanguage;
             automaticLanguage = AutomaticLanguage();
+            // Share changes inside this editor without requiring another Decorator assembly.
+            var domain = AppDomain.CurrentDomain;
+            var listeners = domain.GetData(LanguageListeners) as Action;
+            domain.SetData(LanguageListeners, listeners + ApplyLanguage);
+            ApplyLanguage();
+        }
+
+        private static void ApplyLanguage()
+        {
             language = LoadLanguage();
             // Auto can stay selected while its resolved language changes at startup.
             RefreshContents();
@@ -125,10 +140,8 @@ namespace InspectorDecorator.Editor
                 if ((int)value < 0 || (int)value >= LanguageCodes.Length || language == value)
                     return;
 
-                language = value;
                 EditorPrefs.SetString(PreferenceKey, LanguageCodes[(int)value]);
-
-                RefreshContents();
+                (AppDomain.CurrentDomain.GetData(LanguageListeners) as Action)?.Invoke();
             }
         }
 
