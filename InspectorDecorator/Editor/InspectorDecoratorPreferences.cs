@@ -9,6 +9,9 @@ namespace InspectorDecorator.Editor
     internal static class InspectorDecoratorPreferences
     {
         private const string Path = "UnityDecorator/InspectorDecorator";
+        private static readonly string[] pages = { "General", "Visual" };
+        private static readonly Color accent = UnityDecoratorHome.Inspector;
+        private static GUIStyle tab;
         private static int selectedTabIndex;
 
         [MenuItem("Tools/InspectorDecorator/Settings", false, 100)]
@@ -28,69 +31,89 @@ namespace InspectorDecorator.Editor
         private static void DrawSettings()
         {
             var settings = InspectorDecoratorSettings.instance;
-            bool restore;
-            using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Padding))
+            UnityDecoratorHome.PackageHeader("InspectorDecorator", accent, RestoreDefaults,
+                "https://github.com/VRCLearn/InspectorDecorator/");
+            tab ??= new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip };
+            Rect strip = Row(28);
+            EditorGUI.DrawRect(strip, new Color(0, 0, 0, EditorGUIUtility.isProSkin ? 0.17f : 0.07f));
+            float width = strip.width / pages.Length;
+            for (int i = 0; i < pages.Length; i++)
             {
-                using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
+                var cell = new Rect(strip.x + width * i, strip.y, width, strip.height);
+                if (selectedTabIndex == i)
                 {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        Rect marker = GUILayoutUtility.GetRect(4, 21, GUILayout.ExpandWidth(false));
-                        EditorGUI.DrawRect(new Rect(marker.x, marker.y + 2, 4, 18), UnityDecoratorHome.Inspector);
-                        GUILayout.Space(5);
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Inspector Settings"), InspectorDecoratorStyle.Title);
-                        GUILayout.FlexibleSpace();
-                        if (GUILayout.Button(SettingsLocalization.Text("GitHub Repository"), EditorStyles.miniButtonLeft))
-                            Application.OpenURL("https://github.com/VRCLearn/InspectorDecorator/");
-                        restore = GUILayout.Button(SettingsLocalization.Text("Restore Default Settings"), EditorStyles.miniButtonRight);
-                    }
-                    GUILayout.Space(9f);
-                    var tabs = new[]
-                    {
-                        new GUIContent(SettingsLocalization.Text("General"), EditorGUIUtility.IconContent("d_CustomTool").image),
-                        new GUIContent(SettingsLocalization.Text("Visual"), EditorGUIUtility.IconContent("d_InputField Icon").image)
-                    };
-                    Rect strip = EditorGUILayout.GetControlRect(false, 32);
-                    float width = strip.width / tabs.Length;
-                    Rect active = new Rect(strip.x + selectedTabIndex * width, strip.y, width, strip.height);
-                    EditorGUI.DrawRect(strip, new Color(0, 0, 0, EditorGUIUtility.isProSkin ? 0.17f : 0.07f));
-                    Color fill = UnityDecoratorHome.Inspector;
-                    fill.a = EditorGUIUtility.isProSkin ? 0.13f : 0.24f;
-                    EditorGUI.DrawRect(active, fill);
-                    EditorGUI.DrawRect(new Rect(active.x, active.yMax - 2, width, 2), UnityDecoratorHome.Inspector);
-                    EditorGUIUtility.AddCursorRect(strip, MouseCursor.Link);
-                    selectedTabIndex = GUI.SelectionGrid(strip, selectedTabIndex, tabs, tabs.Length, InspectorDecoratorStyle.Tabs);
+                    var fill = accent;
+                    fill.a = 0.13f;
+                    EditorGUI.DrawRect(cell, fill);
+                    EditorGUI.DrawRect(new Rect(cell.x, cell.yMax - 2, width, 2), accent);
                 }
-                EditorGUI.BeginChangeCheck();
-                using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
+                else if (cell.Contains(Event.current.mousePosition))
+                    EditorGUI.DrawRect(cell, new Color(1, 1, 1, 0.06f));
+                EditorGUIUtility.AddCursorRect(cell, MouseCursor.Link);
+                if (GUI.Button(cell, SettingsLocalization.Content(pages[i]), tab) && selectedTabIndex != i)
                 {
-                    if (selectedTabIndex == 0)
-                    {
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Inspector Toolbar"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                        settings.showHeader = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Header Shortcuts"), settings.showHeader);
-                        using (new EditorGUI.DisabledScope(!settings.showHeader))
-                            settings.showFavoritesButton = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Favorites Button"), settings.showFavoritesButton);
-                        GUILayout.Space(9f);
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Component Icons"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                        settings.showComponentShortcuts = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Component Icons"), settings.showComponentShortcuts);
-                        settings.clickToToggleComponent = EditorGUILayout.Toggle(SettingsLocalization.Content("Click To Toggle Component", "Will clicking the icon toggle the component"), settings.clickToToggleComponent);
-                        GUILayout.Space(9f);
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Favorites"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                        if (GUILayout.Button(SettingsLocalization.Text("Open Favorites"), EditorStyles.miniButton)) InspectorFavoritesWindow.Open();
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Personal favorites are saved in UserSettings/UnityDecorator/InspectorDecorator.Data.asset."), InspectorDecoratorStyle.Notice);
-                    }
-                    else
-                    {
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Icons"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                        settings.dimDisabledComponents = EditorGUILayout.Toggle(SettingsLocalization.Content("Dim Disabled Components"), settings.dimDisabledComponents);
-                    }
+                    GUI.FocusControl(null);
+                    selectedTabIndex = i;
+                    GUIUtility.ExitGUI();
                 }
-                if (EditorGUI.EndChangeCheck()) settings.SaveSettings();
             }
-            if (restore)
+
+            EditorGUI.BeginChangeCheck();
+            if (selectedTabIndex == 0)
             {
-                RestoreDefaults();
-                GUIUtility.ExitGUI();
+                Section("Inspector Toolbar");
+                Toggle("Show Header Shortcuts", ref settings.showHeader);
+                using (new EditorGUI.DisabledScope(!settings.showHeader))
+                    Toggle("Show Favorites Button", ref settings.showFavoritesButton);
+                Section("Component Icons");
+                Toggle("Show Component Icons", ref settings.showComponentShortcuts);
+                Toggle("Click To Toggle Component", ref settings.clickToToggleComponent, "Will clicking the icon toggle the component");
+                Section("Favorites");
+                if (GUI.Button(Row(21), SettingsLocalization.Content("Open Favorites"), EditorStyles.miniButton))
+                    InspectorFavoritesWindow.Open();
+                Tip("Personal favorites are saved in UserSettings/UnityDecorator/InspectorDecorator.Data.asset.");
+            }
+            else
+            {
+                Section("Icons");
+                Toggle("Dim Disabled Components", ref settings.dimDisabledComponents);
+            }
+            if (EditorGUI.EndChangeCheck()) settings.SaveSettings();
+        }
+
+        private static Rect Row(float height) => UnityDecoratorHome.Row(height);
+
+        private static void Section(string label)
+        {
+            Rect r = Row(32);
+            r.y += 5;
+            GUI.Label(r, SettingsLocalization.Content(label), EditorStyles.boldLabel);
+            EditorGUI.DrawRect(new Rect(r.x, r.yMax - 5, r.width, 1), new Color(0.5f, 0.5f, 0.5f, 0.24f));
+        }
+
+        private static void Toggle(string label, ref bool value, string tooltip = null)
+        {
+            Rect r = Row(22);
+            var text = SettingsLocalization.Content(label, tooltip);
+            var check = new Rect(r.xMax - 16, r.y + 2, 16, 18);
+            GUI.Label(new Rect(r.x, r.y + 2, Mathf.Max(0, r.width - 20), 18), text);
+            value = EditorGUI.Toggle(check, value);
+            if (GUI.enabled && Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
+                r.Contains(Event.current.mousePosition) && !check.Contains(Event.current.mousePosition))
+            {
+                value = !value;
+                GUI.changed = true;
+                Event.current.Use();
+            }
+        }
+
+        private static void Tip(string message)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(10);
+                GUILayout.Label(SettingsLocalization.Text(message), EditorStyles.wordWrappedMiniLabel);
+                GUILayout.Space(10);
             }
         }
 

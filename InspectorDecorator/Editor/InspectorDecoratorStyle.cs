@@ -9,14 +9,9 @@ namespace InspectorDecorator.Editor
 {
     internal static class InspectorDecoratorStyle
     {
-        private static GUIStyle title, padding, section, tabs, boxHeader, row, star, componentIcon, notice;
+        private static GUIStyle row, star, componentIcon, notice;
         private static Texture2D pin, add, favorite;
         internal static GUIStyle ComponentIcon => componentIcon ?? (componentIcon = new GUIStyle(EditorStyles.label) { padding = new RectOffset(), margin = new RectOffset(), fixedHeight = 16f, fixedWidth = 16f, imagePosition = ImagePosition.ImageOnly });
-        internal static GUIStyle Title => title ?? (title = new GUIStyle(EditorStyles.boldLabel) { fontSize = 18, fixedHeight = 21 });
-        internal static GUIStyle Padding => padding ?? (padding = new GUIStyle(EditorStyles.inspectorFullWidthMargins) { padding = new RectOffset(4, 4, 4, 4) });
-        internal static GUIStyle Section => section ?? (section = new GUIStyle(EditorStyles.helpBox) { stretchHeight = true, fixedHeight = 0, margin = new RectOffset(), padding = new RectOffset(8, 8, 8, 8), alignment = TextAnchor.MiddleLeft });
-        internal static GUIStyle Tabs => tabs ?? (tabs = new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleCenter, margin = new RectOffset(), fontSize = 12 });
-        internal static GUIStyle BoxHeader => boxHeader ?? (boxHeader = new GUIStyle(GUI.skin.box) { stretchHeight = true, stretchWidth = true, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, fontSize = 12, margin = new RectOffset(), padding = new RectOffset(), normal = { textColor = EditorStyles.label.normal.textColor } });
         internal static GUIStyle Row => row ?? (row = new GUIStyle(EditorStyles.label) { padding = new RectOffset(4, 4, 0, 0), alignment = TextAnchor.MiddleLeft });
         internal static GUIStyle Notice => notice ?? (notice = new GUIStyle(EditorStyles.miniLabel) { wordWrap = true });
         internal static GUIStyle Star => star ?? (star = new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleCenter });
