@@ -35,6 +35,9 @@ namespace InspectorDecorator.Editor
                 {
                     using (new EditorGUILayout.HorizontalScope())
                     {
+                        Rect marker = GUILayoutUtility.GetRect(4, 21, GUILayout.ExpandWidth(false));
+                        EditorGUI.DrawRect(new Rect(marker.x, marker.y + 2, 4, 18), UnityDecoratorHome.Inspector);
+                        GUILayout.Space(5);
                         EditorGUILayout.LabelField(SettingsLocalization.Text("Inspector Settings"), InspectorDecoratorStyle.Title);
                         GUILayout.FlexibleSpace();
                         if (GUILayout.Button(SettingsLocalization.Text("GitHub Repository"), EditorStyles.miniButtonLeft))
@@ -47,7 +50,16 @@ namespace InspectorDecorator.Editor
                         new GUIContent(SettingsLocalization.Text("General"), EditorGUIUtility.IconContent("d_CustomTool").image),
                         new GUIContent(SettingsLocalization.Text("Visual"), EditorGUIUtility.IconContent("d_InputField Icon").image)
                     };
-                    selectedTabIndex = GUILayout.SelectionGrid(selectedTabIndex, tabs, 2, InspectorDecoratorStyle.Tabs);
+                    Rect strip = EditorGUILayout.GetControlRect(false, 32);
+                    float width = strip.width / tabs.Length;
+                    Rect active = new Rect(strip.x + selectedTabIndex * width, strip.y, width, strip.height);
+                    EditorGUI.DrawRect(strip, new Color(0, 0, 0, EditorGUIUtility.isProSkin ? 0.17f : 0.07f));
+                    Color fill = UnityDecoratorHome.Inspector;
+                    fill.a = EditorGUIUtility.isProSkin ? 0.13f : 0.24f;
+                    EditorGUI.DrawRect(active, fill);
+                    EditorGUI.DrawRect(new Rect(active.x, active.yMax - 2, width, 2), UnityDecoratorHome.Inspector);
+                    EditorGUIUtility.AddCursorRect(strip, MouseCursor.Link);
+                    selectedTabIndex = GUI.SelectionGrid(strip, selectedTabIndex, tabs, tabs.Length, InspectorDecoratorStyle.Tabs);
                 }
                 EditorGUI.BeginChangeCheck();
                 using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
