@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Add a shared UnityDecorator home page in Preferences for language selection, installed versions, settings shortcuts and the VRCLearn GitHub link.
 - Store preferences separately from favorites under `UserSettings/UnityDecorator/`.
 - Align component shortcuts with HierarchyDecorator: plain click toggles native-enabled components, Alt-click inspects, and Ctrl/Shift/Command clicks remain native.
 - Centralize display-default restoration, keep favorites, and return to the General settings tab.

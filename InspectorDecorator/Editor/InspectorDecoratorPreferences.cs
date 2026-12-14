@@ -8,13 +8,16 @@ namespace InspectorDecorator.Editor
 {
     internal static class InspectorDecoratorPreferences
     {
+        private const string Path = "UnityDecorator/InspectorDecorator";
         private static int selectedTabIndex;
+
         [MenuItem("Tools/InspectorDecorator/Settings", false, 100)]
-        private static void OpenSettings() { SettingsService.OpenUserPreferences("Preferences/InspectorDecorator"); }
+        private static void OpenSettings() => SettingsService.OpenUserPreferences(Path);
+
         [SettingsProvider]
         private static SettingsProvider CreateProvider()
         {
-            return new SettingsProvider("Preferences/InspectorDecorator", SettingsScope.User)
+            return new SettingsProvider(Path, SettingsScope.User)
             {
                 label = "InspectorDecorator",
                 guiHandler = _ => DrawSettings(),
@@ -28,7 +31,6 @@ namespace InspectorDecorator.Editor
             bool restore;
             using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Padding))
             {
-                SettingsLocalization.DrawLanguageSelector();
                 using (new EditorGUILayout.VerticalScope(InspectorDecoratorStyle.Section, GUILayout.MinHeight(32f)))
                 {
                     using (new EditorGUILayout.HorizontalScope())

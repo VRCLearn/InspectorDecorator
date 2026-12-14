@@ -22,7 +22,7 @@ namespace InspectorDecorator.Editor
         private const string PreferenceKey = "com.vrclearn.unitydecorator.language";
         private const string LanguageListeners = PreferenceKey + ".listeners";
         private static readonly string[] LanguageCodes = { "auto", "en", "ja", "ko", "zh-Hant", "zh-Hans" };
-        private static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
+        internal static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
         // English source text is the fallback. Columns: Japanese, Korean, traditional and simplified Chinese.
         private static readonly Dictionary<string, string[]> Translations = new Dictionary<string, string[]>
@@ -30,6 +30,7 @@ namespace InspectorDecorator.Editor
             { "Language", new[] { "言語", "언어", "語言", "语言" } },
             { "Restore Default Settings", new[] { "既定の設定に戻す", "기본 설정 복원", "恢復預設設定", "恢复默认设置" } },
             { "Restore", new[] { "元に戻す", "복원", "恢復", "恢复" } },
+            { "Installed Tools", new[] { "インストール済みツール", "설치된 도구", "已安裝的工具", "已安装的工具" } },
             { "GitHub Repository", new[] { "GitHub リポジトリ", "GitHub 저장소", "GitHub 儲存庫", "GitHub 仓库" } },
             { "General", new[] { "一般", "일반", "一般", "常规" } },
             { "Visual", new[] { "外観", "모양", "外觀", "外观" } },
@@ -198,12 +199,5 @@ namespace InspectorDecorator.Editor
             }
             return labels;
         }
-
-        internal static void DrawLanguageSelector()
-        {
-            int selected = EditorGUILayout.Popup(Content("Language"), (int)Language, LanguageNames);
-            Language = (SettingsLanguage)selected;
-        }
-
     }
 }
