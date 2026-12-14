@@ -21,7 +21,7 @@ namespace InspectorDecorator.Editor
     {
         private const string PreferenceKey = "com.vrclearn.unitydecorator.language";
         private const string LanguageListeners = PreferenceKey + ".listeners";
-        private static readonly string[] LanguageCodes = { "auto", "en", "ja", "ko", "zh-Hant", "zh-Hans" };
+        private static readonly string[] LanguageCodes = { "auto", "en-US", "ja-JP", "ko-KR", "zh-TW", "zh-CN" };
         internal static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
         // English source text is the fallback. Columns: Japanese, Korean, traditional and simplified Chinese.
