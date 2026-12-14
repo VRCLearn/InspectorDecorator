@@ -21,7 +21,7 @@ namespace InspectorDecorator.Editor
         private Vector2 pressPosition;
         private const float RowHeight = 18f;
 
-        [MenuItem("Tools/InspectorDecorator/Favorites", false, 0)]
+        [MenuItem("Tools/UnityDecorator/InspectorDecorator/Favorites", false, 20)]
         internal static void Open()
         {
             var window = GetWindow<InspectorFavoritesWindow>(SettingsLocalization.Text("Inspector Favorites"));

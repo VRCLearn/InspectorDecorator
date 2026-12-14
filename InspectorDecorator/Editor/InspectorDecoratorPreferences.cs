@@ -14,7 +14,7 @@ namespace InspectorDecorator.Editor
         private static GUIStyle tab;
         private static int selectedTabIndex;
 
-        [MenuItem("Tools/InspectorDecorator/Settings", false, 100)]
+        [MenuItem("Tools/UnityDecorator/InspectorDecorator/Settings", false, 19)]
         private static void OpenSettings() => SettingsService.OpenUserPreferences(Path);
 
         [SettingsProvider]
@@ -117,7 +117,7 @@ namespace InspectorDecorator.Editor
             }
         }
 
-        [MenuItem("Tools/InspectorDecorator/Restore Default Settings…", false, 110)]
+        [MenuItem("Tools/UnityDecorator/InspectorDecorator/Restore Default Settings…", false, 22)]
         private static void RestoreDefaults()
         {
             if (!EditorUtility.DisplayDialog(SettingsLocalization.Text("Restore Default Settings"), SettingsLocalization.Text("Restore the default Inspector settings? Favorites will be kept."), SettingsLocalization.Text("Restore"), SettingsLocalization.Text("Cancel"))) return;

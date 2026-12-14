@@ -100,9 +100,9 @@ namespace InspectorDecorator.Editor
             return window;
         }
 
-        [MenuItem("Tools/InspectorDecorator/Inspect Selection", false, 10)]
+        [MenuItem("Tools/UnityDecorator/InspectorDecorator/Inspect Selection", false, 21)]
         private static void InspectSelection() { Open(Selection.activeObject); }
-        [MenuItem("Tools/InspectorDecorator/Inspect Selection", true)]
+        [MenuItem("Tools/UnityDecorator/InspectorDecorator/Inspect Selection", true)]
         private static bool ValidateInspectSelection() { return Selection.activeObject != null; }
 
         internal void SetTarget(Object target)
