@@ -19,10 +19,10 @@ namespace InspectorDecorator.Editor
             row.xMax -= 4f;
             float actionWidth = settings.showFavoritesButton ? 60f : 40f;
             Rect starRect = new Rect(row.xMax - actionWidth, row.y, 20f, 20f);
-            bool favorite = settings.Contains(owner);
+            bool favorite = InspectorDecoratorData.instance.Contains(owner);
             InspectorDecoratorStyle.Hover(starRect);
             if (GUI.Button(starRect, new GUIContent(favorite ? "★" : "☆", SettingsLocalization.Text(favorite ? "Remove Bookmark" : "Bookmark Object")), InspectorDecoratorStyle.Star))
-                settings.ToggleFavorite(owner);
+                InspectorDecoratorData.instance.ToggleFavorite(owner);
             float inspectX = starRect.xMax;
             if (settings.showFavoritesButton)
             {
@@ -81,7 +81,7 @@ namespace InspectorDecorator.Editor
                     Object target = component;
                     Vector2 anchor = FocusedInspectorWindow.GetAnchor(rect);
                     menu.AddItem(SettingsLocalization.Content("Inspect"), false, () => FocusedInspectorWindow.Open(target, anchor));
-                    menu.AddItem(SettingsLocalization.Content("Bookmark Object"), settings.Contains(target), () => settings.ToggleFavorite(target));
+                    menu.AddItem(SettingsLocalization.Content("Bookmark Object"), InspectorDecoratorData.instance.Contains(target), () => InspectorDecoratorData.instance.ToggleFavorite(target));
                     menu.ShowAsContext();
                     evt.Use();
                 }

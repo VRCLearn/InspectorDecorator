@@ -108,7 +108,7 @@ namespace InspectorDecorator.Editor
         internal void SetTarget(Object target)
         {
             inspectedObject = target;
-            globalId = InspectorDecoratorSettings.TryDescribe(target, out var entry, out _) ? entry.globalId : string.Empty;
+            globalId = InspectorDecoratorData.TryDescribe(target, out var entry, out _) ? entry.globalId : string.Empty;
             headerTitle = null;
             titleIcon = null;
             titleContent = new GUIContent(target != null ? ObjectNames.GetInspectorTitle(target) : "InspectorDecorator");
@@ -617,7 +617,7 @@ namespace InspectorDecorator.Editor
         private void OnEnable()
         {
             active = true;
-            InspectorDecoratorSettings.Changed += OnFavoritesChanged;
+            InspectorDecoratorData.Changed += OnFavoritesChanged;
             SettingsLocalization.LanguageChanged += OnLanguageChanged;
             Undo.undoRedoPerformed += OnUndoRedo;
             EditorApplication.hierarchyChanged += OnHierarchyChanged;
@@ -686,7 +686,7 @@ namespace InspectorDecorator.Editor
             EditorApplication.delayCall -= RefreshAfterSceneEvents;
             refreshQueued = false;
             forceRebuild = false;
-            InspectorDecoratorSettings.Changed -= OnFavoritesChanged;
+            InspectorDecoratorData.Changed -= OnFavoritesChanged;
             SettingsLocalization.LanguageChanged -= OnLanguageChanged;
             Undo.undoRedoPerformed -= OnUndoRedo;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;

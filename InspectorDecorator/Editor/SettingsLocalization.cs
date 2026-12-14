@@ -73,7 +73,7 @@ namespace InspectorDecorator.Editor
             { "Restore the default Inspector settings? Favorites will be kept.", new[] { "Inspector 設定を既定値に戻しますか？お気に入りは保持されます。", "Inspector 설정을 복원할까요? 즐겨찾기는 유지됩니다.", "要恢復 Inspector 預設設定嗎？收藏會保留。", "要恢复 Inspector 默认设置吗？收藏会保留。" } },
             { "The target is unavailable. Reopen its scene.", new[] { "対象を利用できません。シーンを開き直してください。", "대상을 사용할 수 없습니다. 씬을 다시 여세요.", "目標無法使用。請重新開啟其場景。", "目标不可用。请重新打开其场景。" } },
             { "Favorite(s) added", new[] { "お気に入りを追加しました", "즐겨찾기 추가됨", "已新增收藏", "已添加收藏" } },
-            { "Personal favorites are saved in UserSettings/InspectorDecorator.asset.", new[] { "個人のお気に入りは UserSettings/InspectorDecorator.asset に保存されます。", "개인 즐겨찾기는 UserSettings/InspectorDecorator.asset에 저장됩니다.", "個人收藏儲存於 UserSettings/InspectorDecorator.asset。", "个人收藏保存在 UserSettings/InspectorDecorator.asset。" } },
+            { "Personal favorites are saved in UserSettings/UnityDecorator/InspectorDecorator.Data.asset.", new[] { "個人のお気に入りは UserSettings/UnityDecorator/InspectorDecorator.Data.asset に保存されます。", "개인 즐겨찾기는 UserSettings/UnityDecorator/InspectorDecorator.Data.asset에 저장됩니다.", "個人收藏儲存於 UserSettings/UnityDecorator/InspectorDecorator.Data.asset。", "个人收藏保存在 UserSettings/UnityDecorator/InspectorDecorator.Data.asset。" } },
         };
 
         private static readonly Dictionary<string, GUIContent> Contents = new Dictionary<string, GUIContent>();

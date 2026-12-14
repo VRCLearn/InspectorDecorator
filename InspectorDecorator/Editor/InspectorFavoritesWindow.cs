@@ -31,12 +31,12 @@ namespace InspectorDecorator.Editor
         private void OnEnable()
         {
             wantsMouseMove = true;
-            InspectorDecoratorSettings.Changed += Repaint;
+            InspectorDecoratorData.Changed += Repaint;
             SettingsLocalization.LanguageChanged += OnLanguageChanged;
         }
         private void OnDisable()
         {
-            InspectorDecoratorSettings.Changed -= Repaint;
+            InspectorDecoratorData.Changed -= Repaint;
             SettingsLocalization.LanguageChanged -= OnLanguageChanged;
         }
         private void OnLanguageChanged()
@@ -48,7 +48,7 @@ namespace InspectorDecorator.Editor
         private void OnGUI()
         {
             if (searchField == null) searchField = new SearchField();
-            var settings = InspectorDecoratorSettings.instance;
+            var settings = InspectorDecoratorData.instance;
             if (focusSearch) { searchField.SetFocus(); focusSearch = false; }
             float top = 31f;
             float noticeHeight = 0f;
@@ -123,7 +123,7 @@ namespace InspectorDecorator.Editor
         }
         private void DrawRow(Rect rect, int index, int row, bool mouseInViewport)
         {
-            var settings = InspectorDecoratorSettings.instance;
+            var settings = InspectorDecoratorData.instance;
             FavoriteEntry entry = settings.Favorites[index];
             Object target = entry.Resolve();
             Event evt = Event.current;
@@ -183,7 +183,7 @@ namespace InspectorDecorator.Editor
             string identity = entry.globalId;
             if (index > 0 && string.IsNullOrEmpty(search)) menu.AddItem(SettingsLocalization.Content("Move Up"), false, () => MoveById(identity, -1));
             else menu.AddDisabledItem(SettingsLocalization.Content("Move Up"));
-            if (index + 1 < InspectorDecoratorSettings.instance.Favorites.Count && string.IsNullOrEmpty(search)) menu.AddItem(SettingsLocalization.Content("Move Down"), false, () => MoveById(identity, 1));
+            if (index + 1 < InspectorDecoratorData.instance.Favorites.Count && string.IsNullOrEmpty(search)) menu.AddItem(SettingsLocalization.Content("Move Down"), false, () => MoveById(identity, 1));
             else menu.AddDisabledItem(SettingsLocalization.Content("Move Down"));
             menu.AddSeparator(string.Empty);
             menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => RemoveById(identity));
@@ -191,12 +191,12 @@ namespace InspectorDecorator.Editor
         }
         private static int FindById(string identity)
         {
-            var entries = InspectorDecoratorSettings.instance.Favorites;
+            var entries = InspectorDecoratorData.instance.Favorites;
             for (int i = 0; i < entries.Count; i++) if (entries[i].globalId == identity) return i;
             return -1;
         }
-        private static void RemoveById(string identity) { InspectorDecoratorSettings.instance.RemoveFavorite(FindById(identity)); }
-        private static void MoveById(string identity, int offset) { InspectorDecoratorSettings.instance.MoveFavorite(FindById(identity), offset); }
+        private static void RemoveById(string identity) { InspectorDecoratorData.instance.RemoveFavorite(FindById(identity)); }
+        private static void MoveById(string identity, int offset) { InspectorDecoratorData.instance.MoveFavorite(FindById(identity), offset); }
         private void HandleKeyboard(Rect viewport)
         {
             Event evt = Event.current;
@@ -212,7 +212,7 @@ namespace InspectorDecorator.Editor
             }
             if ((evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter) && selectedIndex >= 0 && selectedIndex < filtered.Count)
             {
-                Object target = InspectorDecoratorSettings.instance.Favorites[filtered[selectedIndex]].Resolve();
+                Object target = InspectorDecoratorData.instance.Favorites[filtered[selectedIndex]].Resolve();
                 if (target != null) FocusedInspectorWindow.Open(target);
                 evt.Use();
             }
@@ -230,7 +230,7 @@ namespace InspectorDecorator.Editor
             int index = FindById(draggingId);
             draggingId = null;
             if (index < 0) return;
-            Object target = InspectorDecoratorSettings.instance.Favorites[index].Resolve();
+            Object target = InspectorDecoratorData.instance.Favorites[index].Resolve();
             if (target == null) return;
             DragAndDrop.PrepareStartDrag();
             DragAndDrop.objectReferences = new[] { target };
@@ -245,7 +245,7 @@ namespace InspectorDecorator.Editor
             if (!rect.Contains(evt.mousePosition) || (evt.type != EventType.DragUpdated && evt.type != EventType.DragPerform)) return;
             bool eligible = false;
             foreach (Object target in DragAndDrop.objectReferences)
-                if (InspectorDecoratorSettings.CanAddFavorite(target, out _)) { eligible = true; break; }
+                if (InspectorDecoratorData.CanAddFavorite(target, out _)) { eligible = true; break; }
             DragAndDrop.visualMode = eligible ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
             if (eligible && evt.type == EventType.DragPerform)
             {
@@ -261,7 +261,7 @@ namespace InspectorDecorator.Editor
             var reasons = new HashSet<string>();
             foreach (Object target in targets)
             {
-                if (InspectorDecoratorSettings.instance.TryAddFavorite(target, out string reason)) added++;
+                if (InspectorDecoratorData.instance.TryAddFavorite(target, out string reason)) added++;
                 else if (!string.IsNullOrEmpty(reason)) reasons.Add(SettingsLocalization.Text(reason));
             }
             notice = added + " " + SettingsLocalization.Text("Favorite(s) added");

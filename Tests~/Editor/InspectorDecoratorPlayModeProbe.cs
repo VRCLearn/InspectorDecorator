@@ -87,7 +87,7 @@ namespace InspectorDecoratorValidation
             string runId = Guid.NewGuid().ToString("N");
             string output = Path.Combine(projectRoot, "Logs/InspectorPlayMode", runId);
             Directory.CreateDirectory(output);
-            string settingsFile = Path.Combine(projectRoot, "UserSettings/InspectorDecorator.asset");
+            string settingsFile = Path.Combine(projectRoot, "UserSettings/UnityDecorator/InspectorDecorator.Data.asset");
             var state = new State
             {
                 projectRoot = projectRoot, runId = runId, stage = "Setup", editDomain = DomainToken,
@@ -117,7 +117,7 @@ namespace InspectorDecoratorValidation
         }
 
         private static long Deadline() => DateTime.UtcNow.AddSeconds(120).Ticks;
-        private static Type SettingsType() => Type.GetType("InspectorDecorator.Editor.InspectorDecoratorSettings, VRCLearn.InspectorDecorator.Editor", true);
+        private static Type SettingsType() => Type.GetType("InspectorDecorator.Editor.InspectorDecoratorData, VRCLearn.InspectorDecorator.Editor", true);
         private static Object Settings() => (Object)SettingsType().GetProperty("instance", Flags).GetValue(null);
         private static int FavoriteCount(Object settings) => ((ICollection)SettingsType().GetProperty("Favorites", Flags).GetValue(settings)).Count;
         private static object Invoke(Object settings, string method, params object[] args)
@@ -317,7 +317,7 @@ namespace InspectorDecoratorValidation
             });
             Attempt(state, "Personal file restoration", () =>
             {
-                string settingsFile = Path.Combine(state.projectRoot, "UserSettings/InspectorDecorator.asset");
+                string settingsFile = Path.Combine(state.projectRoot, "UserSettings/UnityDecorator/InspectorDecorator.Data.asset");
                 if (state.originalFileExisted)
                 {
                     byte[] bytes = File.ReadAllBytes(state.settingsBackup);

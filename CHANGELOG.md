@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Store preferences separately from favorites under `UserSettings/UnityDecorator/`.
 - Align component shortcuts with HierarchyDecorator: plain click toggles native-enabled components, Alt-click inspects, and Ctrl/Shift/Command clicks remain native.
 - Centralize display-default restoration, keep favorites, and return to the General settings tab.
 - Keep component foldouts when a fixed GameObject inspector rebuilds its contents.

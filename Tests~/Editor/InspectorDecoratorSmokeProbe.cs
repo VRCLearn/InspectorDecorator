@@ -37,7 +37,7 @@ namespace InspectorDecoratorValidation
         public static void Run()
         {
             Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(item => item.GetName().Name == "VRCLearn.InspectorDecorator.Editor");
-            Type settingsType = assembly.GetType("InspectorDecorator.Editor.InspectorDecoratorSettings", true);
+            Type settingsType = assembly.GetType("InspectorDecorator.Editor.InspectorDecoratorData", true);
             object settings = settingsType.GetProperty("instance", Flags).GetValue(null);
             string originalSettings = EditorJsonUtility.ToJson((Object)settings);
             Scene originalActive = SceneManager.GetActiveScene();
@@ -102,16 +102,27 @@ namespace InspectorDecoratorValidation
                 Check(favorites.Count == 4, "Expected independent object, component, prefab and prefab-component favorites.");
                 string[] originalFavoriteIds = favorites.Cast<object>().Select(Id).ToArray();
                 string[] displaySettings = { "showHeader", "showComponentShortcuts", "showFavoritesButton", "dimDisabledComponents", "clickToToggleComponent" };
-                foreach (string name in displaySettings) settingsType.GetField(name, Flags).SetValue(settings, false);
-                Invoke(settings, "RestoreDisplayDefaults");
-                Check(displaySettings.All(name => (bool)settingsType.GetField(name, Flags).GetValue(settings)), "Restoring display defaults must enable all five options, including click-to-toggle.");
+                Type displayType = assembly.GetType("InspectorDecorator.Editor.InspectorDecoratorSettings", true);
+                var display = (Object)displayType.GetProperty("instance", Flags).GetValue(null);
+                string beforeDisplay = EditorJsonUtility.ToJson(display);
+                try
+                {
+                    foreach (string name in displaySettings) displayType.GetField(name, Flags).SetValue(display, false);
+                    Invoke(display, "RestoreDisplayDefaults");
+                    Check(displaySettings.All(name => (bool)displayType.GetField(name, Flags).GetValue(display)), "Restoring display defaults must enable all five options, including click-to-toggle.");
+                }
+                finally
+                {
+                    EditorJsonUtility.FromJsonOverwrite(beforeDisplay, display);
+                    Invoke(display, "SaveSettings");
+                }
                 var restoredFavorites = (IList)settingsType.GetProperty("Favorites", Flags).GetValue(settings);
                 Check(restoredFavorites.Cast<object>().Select(Id).SequenceEqual(originalFavoriteIds), "Restoring display defaults changed favorite identities or order.");
                 string objectId = Id(favorites[0]);
                 string componentId = Id(favorites[1]);
                 Invoke(settings, "MoveFavorite", 0, 1);
                 Check(Id(favorites[0]) == componentId && Id(favorites[1]) == objectId, "Reordering changed identity or failed.");
-                string persisted = File.ReadAllText("UserSettings/InspectorDecorator.asset");
+                string persisted = File.ReadAllText("UserSettings/UnityDecorator/InspectorDecorator.Data.asset");
                 Check(persisted.Contains(objectId) && persisted.Contains(componentId), "Favorites were not saved to project-local UserSettings.");
                 string movedPath = folder + "/Moved.prefab";
                 Check(string.IsNullOrEmpty(AssetDatabase.MoveAsset(prefabPath, movedPath)), "Could not move prefab fixture.");

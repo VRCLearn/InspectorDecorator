@@ -125,7 +125,7 @@ namespace InspectorDecoratorValidation
             try
             {
                 Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(item => item.GetName().Name == "VRCLearn.InspectorDecorator.Editor");
-                settingsType = assembly.GetType("InspectorDecorator.Editor.InspectorDecoratorSettings", true);
+                settingsType = assembly.GetType("InspectorDecorator.Editor.InspectorDecoratorData", true);
                 windowType = assembly.GetType("InspectorDecorator.Editor.InspectorFavoritesWindow", true);
                 focusedType = assembly.GetType("InspectorDecorator.Editor.FocusedInspectorWindow", true);
                 settings = (Object)settingsType.GetProperty("instance", Flags).GetValue(null);

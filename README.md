@@ -19,7 +19,7 @@ Alternatively, copy the package into `Packages/com.vrclearn.inspectordecorator`,
 
 ## Personal data and limitations
 
-Settings and favorites are stored in **`UserSettings/InspectorDecorator.asset`**, outside scenes and imported assets. Keep `UserSettings/` out of version control. Merely adding a favorite does not dirty its scene or prefab.
+Display preferences are saved in `UserSettings/UnityDecorator/InspectorDecorator.Settings.asset`. Favorites are saved separately in `UserSettings/UnityDecorator/InspectorDecorator.Data.asset`. Restoring preferences leaves personal data intact. Keep `UserSettings/` out of version control. Merely adding a favorite does not dirty its scene or prefab.
 
 Favorites use Unity's stable `GlobalObjectId` identity, including GUIDs and local object IDs. **Save scene changes before adding new scene-object or component favorites.** This also ensures newly created objects/components can be found after reopening the project. Existing favorites remain available while editing; removing them never requires saving the scene. New scene favorites cannot be added in Play Mode. Existing scene favorites remain checked and can be removed; persistent assets can still be added or removed in Play Mode. Invalid drag targets show a rejected cursor before a drop.
 

@@ -63,7 +63,7 @@ namespace InspectorDecorator.Editor
                         GUILayout.Space(9f);
                         EditorGUILayout.LabelField(SettingsLocalization.Text("Favorites"), InspectorDecoratorStyle.BoxHeader, GUILayout.Height(EditorGUIUtility.singleLineHeight));
                         if (GUILayout.Button(SettingsLocalization.Text("Open Favorites"), EditorStyles.miniButton)) InspectorFavoritesWindow.Open();
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Personal favorites are saved in UserSettings/InspectorDecorator.asset."), InspectorDecoratorStyle.Notice);
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Personal favorites are saved in UserSettings/UnityDecorator/InspectorDecorator.Data.asset."), InspectorDecoratorStyle.Notice);
                     }
                     else
                     {
