@@ -149,6 +149,7 @@ namespace VRCLearn.InspectorDecorator.Editor
             while (store.Count > 0) store.Remove(store[0]);
             store.Add(new Object[] { source, sample, prefab, source }, 0);
             Check(store.Count == 2, "Deduplicate bookmarks and resolve components to owners");
+            Check(!BookmarkBackground.For(prefab).HasValue, "Asset bookmarks keep their original background");
             store.Move(store[0], 2);
             Check(store[1].Resolve() == source && store[0].Resolve() == prefab, "Reorder bookmarks");
             Undo.FlushUndoRecordObjects();

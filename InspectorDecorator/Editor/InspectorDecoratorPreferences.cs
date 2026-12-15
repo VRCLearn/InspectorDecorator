@@ -32,6 +32,8 @@ namespace VRCLearn.InspectorDecorator.Editor
                 case 0:
                     Panel.Section("Navigation");
                     Panel.Toggle("Show Navigation Bar", ref s.navigation);
+                    using (new EditorGUI.DisabledScope(!s.navigation))
+                        Panel.Toggle("Show Bookmark Names", ref s.showBookmarkNames);
                     Panel.Tip("Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.");
                     Panel.Section("Components");
                     Panel.Toggle("Alt-drag to Pin a Component", ref s.componentWindows);

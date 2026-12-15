@@ -194,7 +194,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                     scroll.parent.Insert(scroll.parent.IndexOf(scroll), navigation.Bar);
                     force = true;
                 }
-                if (force) navigation.Bar.MarkDirtyRepaint();
+                if (force) navigation.Invalidate();
             }
             else navigation.Bar.RemoveFromHierarchy();
 

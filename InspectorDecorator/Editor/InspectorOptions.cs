@@ -13,6 +13,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         internal sealed class Options
         {
             public bool navigation = true;
+            public bool showBookmarkNames;
             public bool componentWindows = true;
             public bool clipboard = true;
             public bool saveInPlayMode = true;
