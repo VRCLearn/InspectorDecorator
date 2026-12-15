@@ -34,6 +34,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         [SerializeField] private Component component;
         [SerializeField] private bool pinned;
         [SerializeField] private Rect popupBounds;
+        [SerializeField] private bool useSourceSize;
         private UnityEditor.Editor inspector;
         private GUIContent headerLabel;
         private Texture titleIcon;
@@ -42,7 +43,6 @@ namespace VRCLearn.InspectorDecorator.Editor
         private bool boundsQueued;
         private InspectorElement fields;
         private VisualElement measuringArea;
-        private Vector2 openingAnchor;
         private bool openingQueued;
 
         private static Rect FitWindow(Vector2 anchor, Vector2 size)
@@ -53,38 +53,92 @@ namespace VRCLearn.InspectorDecorator.Editor
             return new Rect(anchor, size);
         }
 
-        internal static void Open(Component component, Vector2 anchor)
+        internal static void OpenBeside(Component component, EditorWindow source, float top)
         {
-            EditorWindow source = focusedWindow;
+            Rect bounds = source.position;
+            Rect desktop = UnityEditorInternal.InternalEditorUtility.GetBoundsOfDesktopAtPoint(bounds.center);
+            float left = bounds.xMin - desktop.xMin;
+            float right = desktop.xMax - bounds.xMax;
+            float x = left >= Width || left >= right ? bounds.xMin - Width : bounds.xMax;
+            x = Mathf.Clamp(x, desktop.xMin, Mathf.Max(desktop.xMin, desktop.xMax - Width));
+            Open(component, source, new Rect(x, top, Width, 0), pinned: false, useSourceSize: false);
+        }
+
+        internal static ComponentInspectorWindow OpenDrag(Component component, EditorWindow source, Rect bounds, bool collapsed)
+        {
+            return Open(component, source, bounds, pinned: true, useSourceSize: !collapsed);
+        }
+
+        private static ComponentInspectorWindow Open(Component component, EditorWindow source, Rect bounds,
+            bool pinned, bool useSourceSize)
+        {
+            var window = CreateInstance<ComponentInspectorWindow>();
+            window.component = component;
+            window.pinned = pinned;
+            window.useSourceSize = useSourceSize;
+            window.popupBounds = bounds;
+            if (pendingWindow != null) DestroyImmediate(pendingWindow);
+            pendingWindow = window;
             EditorApplication.update += OpenOnUpdate;
+            return window;
+
             void OpenOnUpdate()
             {
                 EditorApplication.update -= OpenOnUpdate;
-                if (!component) return;
-                var window = CreateInstance<ComponentInspectorWindow>();
-                window.component = component;
-                window.pinned = true;
-                window.minSize = new Vector2(Width, MinHeight);
-                window.maxSize = new Vector2(Width, MaxHeight);
-                if (pendingWindow != null) DestroyImmediate(pendingWindow);
-                pendingWindow = window;
-                window.MeasureBeforeShowing(source, anchor);
+                if (!window) return;
+                if (!component || !source)
+                {
+                    DestroyImmediate(window);
+                    return;
+                }
+                if (useSourceSize)
+                {
+                    // Dragged editors already have a layout. Do not measure a second, fixed-width inspector.
+                    window.minSize = window.maxSize = bounds.size;
+                    pendingWindow = null;
+                    window.ShowWindow(window.popupBounds);
+                    return;
+                }
+                window.minSize = new Vector2(bounds.width, MinHeight);
+                window.maxSize = new Vector2(bounds.width, MaxHeight);
+                window.MeasureBeforeShowing(source);
             }
         }
 
-        private void ShowAt(Vector2 anchor, float height)
+        internal void Follow(Vector2 anchor)
+        {
+            if (popupBounds.position == anchor) return;
+            popupBounds.position = anchor;
+            if (pendingWindow != this)
+                position = popupBounds;
+        }
+
+        internal void CancelOpening()
+        {
+            if (pendingWindow == this) DestroyImmediate(this);
+            else Close();
+        }
+
+        private void ShowMeasuredHeight(float height)
+        {
+            popupBounds.height = height;
+            ShowWindow(pinned ? popupBounds : FitWindow(popupBounds.position, popupBounds.size));
+        }
+
+        private void ShowWindow(Rect bounds)
         {
             if (transientWindow != null)
                 transientWindow.Close();
 
-            popupBounds = FitWindow(anchor, new Vector2(Width, height));
+            popupBounds = bounds;
             position = popupBounds;
+            if (!pinned)
+                transientWindow = this;
             ShowPopup();
         }
 
-        private void MeasureBeforeShowing(EditorWindow source, Vector2 anchor)
+        private void MeasureBeforeShowing(EditorWindow source)
         {
-            openingAnchor = anchor;
             if (source == null || source is ComponentInspectorWindow || source.rootVisualElement.panel == null)
             {
                 var inspectorType = typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow");
@@ -103,15 +157,15 @@ namespace VRCLearn.InspectorDecorator.Editor
             if (source == null || source is ComponentInspectorWindow || source.rootVisualElement.panel == null)
             {
                 pendingWindow = null;
-                ShowAt(anchor, 300f);
+                ShowMeasuredHeight(300f);
                 return;
             }
 
             fields = CreateInspectorFields();
             measuringArea = new VisualElement { pickingMode = PickingMode.Ignore };
             measuringArea.style.position = Position.Absolute;
-            measuringArea.style.left = -Width;
-            measuringArea.style.width = Width - 2f * (FrameWidth + BodyPadding);
+            measuringArea.style.left = -popupBounds.width;
+            measuringArea.style.width = popupBounds.width - 2f * (FrameWidth + BodyPadding);
             measuringArea.style.opacity = 0f;
             measuringArea.RegisterCallback<DetachFromPanelEvent>(OnMeasuringAreaDetached);
             fields.RegisterCallback<GeometryChangedEvent>(OnOpeningLayout);
@@ -142,7 +196,7 @@ namespace VRCLearn.InspectorDecorator.Editor
             measuringArea.RemoveFromHierarchy();
             measuringArea = null;
             pendingWindow = null;
-            ShowAt(openingAnchor, height);
+            ShowMeasuredHeight(height);
         }
 
         private void OnMeasuringAreaDetached(DetachFromPanelEvent evt)
@@ -190,19 +244,20 @@ namespace VRCLearn.InspectorDecorator.Editor
             var body = new ScrollView();
             body.style.flexGrow = 1f;
             body.style.minHeight = 0f;
-            body.style.marginTop = body.style.marginBottom = body.style.marginLeft = body.style.marginRight = BodyPadding;
+            if (!useSourceSize)
+                body.style.marginTop = body.style.marginBottom = body.style.marginLeft = body.style.marginRight = BodyPadding;
             if (fields == null)
                 fields = CreateInspectorFields();
             fields.RegisterCallback<GeometryChangedEvent>(evt =>
             {
-                if (!IsMeasured(evt.newRect))
+                if (useSourceSize || !IsMeasured(evt.newRect))
                     return;
 
                 float height = GetPopupHeight(evt.newRect.height);
                 if (height == popupBounds.height)
                     return;
                 Vector2 origin = pinned ? GetWindowOrigin() : popupBounds.position;
-                QueueBounds(FitWindow(origin, new Vector2(Width, height)));
+                QueueBounds(FitWindow(origin, new Vector2(popupBounds.width, height)));
             });
             body.Add(fields);
             AddScrollEdge(body, background);

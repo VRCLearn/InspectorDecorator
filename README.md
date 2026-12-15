@@ -8,7 +8,7 @@ An editor-only extension for the Unity Inspector, part of [UnityDecorator](https
 | --- | --- |
 | Revisit a selection | Use the arrows above the Inspector. Selection history is local to the editor session. |
 | Bookmark a GameObject or asset | Drag it onto the bar, or right-click the bar to add the current selection. Drag to reorder. Right-click an icon to remove it. |
-| Pin a component | Alt-drag its title bar. The floating window follows that component when the selection changes. Click the pin to let it close on focus loss. |
+| Open or pin a component | Alt-click its title bar to open a temporary window, preferably to the left of the Inspector. It closes when it loses focus. Click the pin to keep it open, or Alt-drag the title bar to pin a window with the same dimensions as the component. The point you grab stays under the pointer. A collapsed component opens expanded at its original width while the Inspector stays collapsed. |
 | Copy multiple components | Click the copy icon on each desired header. Click again to remove a component from the clipboard. |
 | Add the copied components | Select the destination, then click **Paste Components** below **Add Component**. One Undo reverses the batch. Transform values can only be pasted onto an existing Transform. |
 | Paste values | Click the clipboard icon on a matching header. If several copies match, choose one from the menu. Use the × button under Add Component to clear the clipboard. |

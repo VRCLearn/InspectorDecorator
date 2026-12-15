@@ -289,7 +289,19 @@ namespace VRCLearn.InspectorDecorator.Editor
             inspector.position = new Rect(40, 60, 470, 745);
             inspector.Focus();
             Selection.activeGameObject = source;
-            Later(Inspect, 2.5);
+            // Wait for the first completed layout even if startup stalls during import.
+            double deadline = EditorApplication.timeSinceStartup + 30;
+            Later(WaitForLayout, 2.5);
+            void WaitForLayout()
+            {
+                var bar = inspector.rootVisualElement.Q("unitydecorator-navigation");
+                if ((bar == null || !(bar.worldBound.height > 0)) && EditorApplication.timeSinceStartup < deadline)
+                {
+                    Later(WaitForLayout, 0.1);
+                    return;
+                }
+                Inspect();
+            }
         }
 
         private static void Capture(EditorWindow window, string name)
@@ -447,42 +459,155 @@ namespace VRCLearn.InspectorDecorator.Editor
         {
             Check(source.GetComponent(Sample), "Undo shortcut deletion");
             var point = At(TitleFor(source.transform));
-            Mouse(EventType.MouseMove, point);
             Mouse(EventType.MouseDown, point, EventModifiers.Alt);
-            Mouse(EventType.MouseDrag, point + Vector2.down * 62, EventModifiers.Alt);
-            Mouse(EventType.MouseUp, point + Vector2.down * 62, EventModifiers.Alt);
+            Mouse(EventType.MouseUp, point, EventModifiers.Alt);
             Later(() =>
             {
                 var windows = Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>();
-                Check(windows.Length == 1, "Alt-drag pins a component window");
-                Capture(windows[0], "Pinned");
-                Selection.activeGameObject = target;
+                Check(windows.Length == 1 && Mathf.Abs(windows[0].position.xMin - inspector.position.xMax) <= 2f,
+                    "Use the right side when there is no space on the left");
+                windows[0].Close();
+                inspector.Focus();
+                inspector.position = new Rect(520, 60, 470, 745);
+                Later(PinClick);
+            }, 0.8);
+        }
+
+        private static void PinClick()
+        {
+            var point = At(TitleFor(source.transform));
+            Mouse(EventType.MouseMove, point);
+            Mouse(EventType.MouseDown, point, EventModifiers.Alt);
+            Mouse(EventType.MouseUp, point, EventModifiers.Alt);
+            Later(() =>
+            {
+                var windows = Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>();
+                Check(windows.Length == 1 && windows[0].rootVisualElement.panel != null, "Alt-click opens a component");
+                Note("Pin bounds " + windows[0].position + " inspector " + inspector.position);
+                Check(Mathf.Abs(windows[0].position.xMax - inspector.position.xMin) <= 2f, "Temporary window opens at the left edge");
+                inspector.Focus();
                 Later(() =>
                 {
-                    Check(windows[0], "Pinned editor survives selection change");
-                    windows[0].Close();
-                    var bar = inspector.rootVisualElement.Q("unitydecorator-navigation");
-                    Click(new Vector2(bar.worldBound.x + 13, bar.worldBound.center.y));
+                    Check(!windows[0], "Alt-click window closes when the Inspector regains focus");
+                    CancelPin();
+                });
+            }, 0.8);
+        }
+
+        private static void CancelPin()
+        {
+            var point = At(TitleFor(source.transform));
+            Mouse(EventType.MouseDown, point, EventModifiers.Alt);
+            Mouse(EventType.MouseDrag, point + Vector2.up * 36, EventModifiers.Alt);
+            Key(KeyCode.Escape);
+            Mouse(EventType.MouseUp, point, EventModifiers.Alt);
+            Later(() =>
+            {
+                Check(Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>().Length == 0, "Escape cancels a pending pin");
+                DragCollapsed();
+            });
+        }
+
+        private static void DragCollapsed()
+        {
+            var title = TitleFor(source.transform);
+            var original = title.parent.worldBound;
+            Check(original.height <= title.worldBound.height + 1f, "Drag a collapsed component");
+            var point = At(title);
+            var next = point + new Vector2(-130, 30);
+            Mouse(EventType.MouseDown, point, EventModifiers.Alt);
+            Mouse(EventType.MouseDrag, next, EventModifiers.Alt);
+            Later(() =>
+            {
+                var windows = Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>();
+                Check(windows.Length == 1 && windows[0].rootVisualElement.panel != null, "Collapsed component opens while dragging");
+                var bounds = windows[0].position;
+                Note("Collapsed " + original + " popup " + bounds);
+                Check(Mathf.Abs(bounds.width - original.width) < 2 && bounds.height > original.height,
+                    "Collapsed component expands at original width");
+                Mouse(EventType.MouseUp, next, EventModifiers.Alt);
+                windows[0].Close();
+                inspector.Focus();
+                Later(() =>
+                {
+                    Check(title.parent.worldBound.height == original.height, "Source stays collapsed");
+                    PinDrag();
+                });
+            }, 0.8);
+        }
+
+        private static void PinDrag()
+        {
+            var title = TitleFor(source.GetComponent<BoxCollider>());
+            var original = title.parent.worldBound;
+            Check(original.height > title.worldBound.height, "Drag an expanded component");
+            var point = new Vector2(title.worldBound.xMax - 115, title.worldBound.center.y);
+            var grab = point - original.position;
+            var first = point + new Vector2(-65, 24);
+            var next = first + new Vector2(-184, 12);
+            Mouse(EventType.MouseMove, point);
+            Mouse(EventType.MouseDown, point, EventModifiers.Alt);
+            Mouse(EventType.MouseDrag, first, EventModifiers.Alt);
+            Later(() =>
+            {
+                var windows = Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>();
+                Check(windows.Length == 1 && windows[0].rootVisualElement.panel != null, "Window visible before release");
+                var window = windows[0];
+                void CheckBounds(Vector2 pointer)
+                {
+                    var bounds = window.position;
+                    Note("Source " + original + " popup " + bounds + " grab " + grab);
+                    Check(Vector2.Distance(bounds.size, original.size) < 2f, "Dragged window matches the full component size");
+                    Check(Vector2.Distance(bounds.position + grab, inspector.position.position + pointer) < 2f,
+                        "The original title grab point stays under the pointer");
+                }
+                CheckBounds(first);
+                Mouse(EventType.MouseDrag, next, EventModifiers.Alt);
+                Later(() =>
+                {
+                    CheckBounds(next);
+                    Mouse(EventType.MouseUp, next, EventModifiers.Alt);
                     Later(() =>
                     {
-                        Check(Selection.activeGameObject == source, "History back");
-                        Click(new Vector2(bar.worldBound.x + 35, bar.worldBound.center.y));
+                        CheckBounds(next);
+                        Pinned();
+                    });
+                });
+            }, 0.8);
+        }
+
+        private static void Pinned()
+        {
+            var windows = Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>();
+            Check(windows.Length == 1, "Release keeps a single pinned window");
+            Capture(windows[0], "Pinned");
+            Selection.activeGameObject = target;
+            Later(() =>
+            {
+                Check(windows[0], "Pinned editor survives selection change");
+                windows[0].Close();
+                var bar = inspector.rootVisualElement.Q("unitydecorator-navigation");
+                Click(new Vector2(bar.worldBound.x + 13, bar.worldBound.center.y));
+                Later(() =>
+                {
+                    Check(Selection.activeGameObject == source, "History back");
+                    Click(new Vector2(bar.worldBound.x + 35, bar.worldBound.center.y));
+                    Later(() =>
+                    {
+                        Check(Selection.activeGameObject == target, "History forward");
+                        InspectorOptions.Current.navigation = false;
+                        InspectorOptions.instance.Persist();
                         Later(() =>
                         {
-                            Check(Selection.activeGameObject == target, "History forward");
-                            InspectorOptions.Current.navigation = false;
-                            InspectorOptions.instance.Persist();
-                            Later(() =>
-                            {
-                                Check(inspector.rootVisualElement.Q("unitydecorator-navigation") == null, "Remove the navigation bar");
-                                InspectorOptions.instance.Restore();
-                                Note("PASS UI checks");
-                                Exit(0);
-                            });
+                            Check(inspector.rootVisualElement.Q("unitydecorator-navigation") == null, "Remove the navigation bar");
+                            InspectorOptions.instance.Restore();
+                            Note("PASS UI checks");
+                            Exit(0);
                         });
                     });
                 });
-            }, 1.2);
+            });
+
         }
 
         private static void Exit(int status)

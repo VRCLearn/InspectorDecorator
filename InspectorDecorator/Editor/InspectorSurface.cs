@@ -82,6 +82,7 @@ namespace VRCLearn.InspectorDecorator.Editor
     internal sealed class InspectorSurface : IDisposable
     {
         private readonly EditorWindow window;
+        internal EditorWindow Window => window;
         private readonly VisualElement root;
         private readonly InspectorNavigation navigation = new InspectorNavigation();
         private readonly FieldResetButton reset = new FieldResetButton();

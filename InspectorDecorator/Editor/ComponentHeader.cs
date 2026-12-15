@@ -27,9 +27,11 @@ namespace VRCLearn.InspectorDecorator.Editor
         private StyleEnum<DisplayStyle> scriptDisplay;
         private bool hovering;
         private Vector2 down;
+        private Rect dragSource;
+        private bool dragCollapsed;
         private int dragControl;
         private bool scriptClick;
-        private bool dragged;
+        private ComponentInspectorWindow dragging;
 
         internal bool DefaultScript => Item is MonoBehaviour && editor.GetType().Name == "GenericInspector";
         internal Component Item { get; }
@@ -134,8 +136,15 @@ namespace VRCLearn.InspectorDecorator.Editor
                 scriptClick = canOpen && !e.alt && icon.Contains(e.mousePosition);
                 if (!pin && !scriptClick) return;
                 GUIUtility.hotControl = dragControl = id;
-                down = e.mousePosition;
-                dragged = false;
+                down = GUIUtility.GUIToScreenPoint(e.mousePosition);
+                if (pin)
+                {
+                    // The IMGUI origin belongs to the title. Include the whole EditorElement.
+                    dragSource = node.worldBound;
+                    dragCollapsed = dragSource.height <= Title.worldBound.height + 1f;
+                    dragSource.position = GUIUtility.GUIToScreenPoint(dragSource.position - Title.worldBound.position);
+                }
+                dragging = null;
                 if (scriptClick)
                 {
                     var asset = MonoScript.FromMonoBehaviour((MonoBehaviour)Item);
@@ -147,21 +156,36 @@ namespace VRCLearn.InspectorDecorator.Editor
             if (dragControl == 0 || GUIUtility.hotControl != dragControl) return;
             if (e.type == EventType.MouseDrag)
             {
-                dragged |= (down - e.mousePosition).sqrMagnitude >= 16;
+                Vector2 delta = GUIUtility.GUIToScreenPoint(e.mousePosition) - down;
+                if (!scriptClick && (dragging || delta.sqrMagnitude >= 16))
+                {
+                    if (!dragging)
+                        dragging = ComponentInspectorWindow.OpenDrag(Item, surface.Window, dragSource, dragCollapsed);
+                    if (dragging) dragging.Follow(dragSource.position + delta);
+                }
                 e.Use();
             }
             else if (e.type == EventType.MouseUp || e.type == EventType.Ignore ||
                      e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
                 GUIUtility.hotControl = dragControl = 0;
-                if (e.type == EventType.MouseUp && dragged && !scriptClick)
-                    ComponentInspectorWindow.Open(Item, GUIUtility.GUIToScreenPoint(e.mousePosition));
+                if (e.type == EventType.MouseUp && !scriptClick)
+                {
+                    if (dragging)
+                        dragging.Follow(dragSource.position + (GUIUtility.GUIToScreenPoint(e.mousePosition) - down));
+                    else if (area.Contains(e.mousePosition))
+                        ComponentInspectorWindow.OpenBeside(Item, surface.Window, GUIUtility.GUIToScreenPoint(Vector2.zero).y);
+                }
+                else if (dragging)
+                    dragging.CancelOpening();
+                dragging = null;
                 if (e.type != EventType.Ignore) e.Use();
             }
         }
 
         public void Dispose()
         {
+            if (dragging) dragging.CancelOpening();
             motion.Dispose();
             RestoreScript();
             if (Title.onGUIHandler == draw) Title.onGUIHandler = original;

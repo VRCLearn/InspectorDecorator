@@ -9,7 +9,7 @@ Use a disposable Unity project with the Physics and UI Toolkit modules. The chec
 | Method | Mode | What to check |
 | --- | --- | --- |
 | `Run` | `-batchmode -nographics -quit` | Copy, reference remapping, rollback, Undo and Redo, prefab defaults, bookmark editing |
-| `RunUI` | Interactive editor | Native header buttons, navigation, foldouts, shortcuts, deletion, floating window |
+| `RunUI` | Interactive editor | Native header buttons, navigation, foldouts, shortcuts, deletion, Alt-click placement on either side and dismissal on focus loss, drag from a collapsed header without expanding the source, off-center Alt-drag with matching component dimensions and live movement before release, Escape cancellation |
 | `RunInstantUI` | Interactive editor | Repeat header and keyboard actions with both animations disabled |
 | `RunIntegration` | Interactive editor | Field reset, locking, text entry, multi-selection, real button clicks, appearance and preferences |
 | `RunPlay` | Interactive editor | Saving, canceling, prefab and scene references, runtime-only objects |
