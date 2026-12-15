@@ -3,12 +3,32 @@
     "displayName": "InspectorDecorator",
     "version": "0.1.0",
     "unity": "2022.3",
-    "description": "Lightweight Inspector component shortcuts, fixed inspectors and personal favorites for Unity.",
+    "description": "Bookmark objects and assets, pin component windows, paste multiple components and keep Play Mode changes in the Unity Inspector.",
+    "localizations": {
+        "zh-CN": {
+            "displayName": "InspectorDecorator",
+            "description": "在 Unity 检视窗口中收藏对象和资源、固定组件浮窗、批量粘贴组件，并保留播放模式下的改动。"
+        },
+        "zh-TW": {
+            "displayName": "InspectorDecorator",
+            "description": "在 Unity 檢視視窗中收藏物件與資產、固定元件浮窗、批次貼上元件，並保留播放模式中的變更。"
+        },
+        "ja-JP": {
+            "displayName": "InspectorDecorator",
+            "description": "Unity のインスペクターでオブジェクトやアセットをブックマークし、コンポーネントの固定表示や一括貼り付け、再生中の変更の保存ができます。"
+        },
+        "ko-KR": {
+            "displayName": "InspectorDecorator",
+            "description": "Unity 인스펙터에서 오브젝트와 에셋을 즐겨찾기에 추가하고, 컴포넌트 창을 고정하거나 여러 컴포넌트를 붙여넣고 플레이 모드의 변경 사항을 유지할 수 있습니다."
+        }
+    },
     "keywords": [
         "editor",
         "inspector",
-        "favorites",
-        "workflow"
+        "unitydecorator",
+        "bookmarks",
+        "components",
+        "play-mode"
     ],
     "license": "MIT",
     "author": {
