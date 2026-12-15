@@ -117,8 +117,45 @@ namespace VRCLearn.InspectorDecorator.Editor
                 Event.current.type == EventType.KeyDown;
             bool expanded = input && InternalEditorUtility.GetIsInspectorExpanded(Item);
             buttons.Render(original, hovering);
+            if (Event.current.type == EventType.Repaint && Item) DrawProviderIcon();
             if (input && Item && expanded != InternalEditorUtility.GetIsInspectorExpanded(Item))
                 motion.ExpectFold(!expanded);
+        }
+
+        private static Rect IconRect(GUIStyle style)
+        {
+            const float size = 16f;
+            return new Rect(style.padding.left, (style.fixedHeight - size) * 0.5f + style.padding.top, size, size);
+        }
+
+        private void DrawProviderIcon()
+        {
+            var icon = ComponentIconProviders.Get(Item.GetType());
+            if (!icon) return;
+
+            var style = GUI.skin.GetStyle("IN Title");
+            var rect = IconRect(style);
+            var header = new Rect(Vector2.zero, Title.contentRect.size);
+            bool hover = header.Contains(Event.current.mousePosition);
+            // Repaint the native background only under the thumbnail so transparent
+            // provider icons never show the original script glyph through them.
+            GUI.BeginClip(rect);
+            try
+            {
+                header.position -= rect.position;
+                style.Draw(header, GUIContent.none, hover, false, InternalEditorUtility.GetIsInspectorExpanded(Item), false);
+            }
+            finally { GUI.EndClip(); }
+
+            using (new EditorGUI.DisabledScope((Item.hideFlags & HideFlags.NotEditable) != 0))
+            {
+                GUI.DrawTexture(rect, icon, ScaleMode.ScaleToFit);
+                if (PrefabUtility.IsAddedComponentOverride(Item))
+                {
+                    var badge = EditorGUIUtility.IconContent("PrefabOverlayAdded Icon").image;
+                    if (badge) GUI.DrawTexture(rect, badge, ScaleMode.ScaleToFit);
+                }
+            }
         }
 
         // Capture just our own gestures. Ordinary titlebar drags, foldouts, the
@@ -129,12 +166,11 @@ namespace VRCLearn.InspectorDecorator.Editor
             int id = GUIUtility.GetControlID(FocusType.Passive);
             bool canOpen = script != null && Item is MonoBehaviour;
             Rect area = new Rect(Vector2.zero, Title.contentRect.size);
-            Rect icon = new Rect(canOpen ? GUI.skin.GetStyle("IN Title").padding.left : 0, (area.height - 16) / 2, 16, 16);
             if (e.type == EventType.MouseDown && e.button == 0 && area.Contains(e.mousePosition) &&
                 GUIUtility.hotControl == 0)
             {
                 bool pin = e.alt && InspectorOptions.Current.componentWindows;
-                scriptClick = canOpen && !e.alt && icon.Contains(e.mousePosition);
+                scriptClick = canOpen && !e.alt && IconRect(GUI.skin.GetStyle("IN Title")).Contains(e.mousePosition);
                 if (!pin && !scriptClick) return;
                 GUIUtility.hotControl = dragControl = id;
                 reusedWindow = false;
