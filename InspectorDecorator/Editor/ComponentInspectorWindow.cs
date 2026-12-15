@@ -559,8 +559,17 @@ namespace VRCLearn.InspectorDecorator.Editor
                 Close();
         }
 
+        private void OnEnable() => InspectorOptions.Changed += RefreshTitleIcon;
+
+        private void RefreshTitleIcon()
+        {
+            headerLabel = null;
+            Repaint();
+        }
+
         private void OnDisable()
         {
+            InspectorOptions.Changed -= RefreshTitleIcon;
             EditorApplication.update -= ShowMeasured;
             EditorApplication.update -= DiscardMeasurement;
             if (measuringArea != null)

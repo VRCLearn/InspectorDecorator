@@ -33,6 +33,8 @@ Focus an Inspector. Hover the component header for single-component actions. Tex
 
 Open **Tools → UnityDecorator → InspectorDecorator → Settings** for navigation, component tools, appearance, animations and shortcuts. The appearance page can hide Help, Presets or the default Script field. Minimal mode shows component actions on hover.
 
+Under **Components**, **Enable Icon Packs** is on by default. Turn it off to show the original Unity icons in Inspector headers and floating windows. This preference is independent of HierarchyDecorator.
+
 Under **Components**, each component can have up to three Inspector windows by default. Change **Windows per Component** or disable **Allow Multiple Windows per Component** to reuse one window. HierarchyDecorator has its own independent limit. Lowering either limit keeps existing windows open.
 
 Preferences and bookmarks are personal to each project.

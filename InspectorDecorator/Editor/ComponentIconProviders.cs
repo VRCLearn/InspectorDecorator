@@ -32,8 +32,11 @@ namespace VRCLearn.InspectorDecorator.Editor
             return result;
         }
 
+        internal static bool Enabled => InspectorOptions.Current.useComponentIconOverrides;
+
         internal static Texture2D Get(Type type)
         {
+            if (!Enabled) return null;
             for (int i = 0; i < Providers.Count; i++)
             {
                 try

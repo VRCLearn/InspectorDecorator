@@ -36,6 +36,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                         Panel.Toggle("Show Bookmark Names", ref s.showBookmarkNames);
                     Panel.Tip("Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.");
                     Panel.Section("Components");
+                    Panel.Toggle("Enable Icon Packs", ref s.useComponentIconOverrides);
                     Panel.Toggle("Alt-click to Open, Alt-drag to Pin", ref s.componentWindows);
                     using (new EditorGUI.DisabledScope(!s.componentWindows))
                     {
