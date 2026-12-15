@@ -1,0 +1,24 @@
+{
+    "name": "InspectorDecorator | VRCLearn",
+    "id": "io.github.vrclearn.inspectordecorator",
+    "url": "https://vrclearn.github.io/InspectorDecorator/index.json",
+    "author": {
+        "name": "VRCLearn",
+        "url": "https://github.com/VRCLearn",
+        "email": "vpm@vrclearn.com"
+    },
+    "description": "Lightweight Inspector component shortcuts, fixed inspectors and personal favorites for Unity.",
+    "infoLink": {
+        "url": "https://github.com/VRCLearn/InspectorDecorator",
+        "text": "Source and documentation"
+    },
+    "repository": "VRCLearn/InspectorDecorator",
+    "packages": {
+        "com.vrclearn.inspectordecorator": "VRCLearn/InspectorDecorator",
+        "com.vrclearn.vrcicons": "VRCLearn/VRCIcons"
+    },
+    "githubRepos": [
+        "VRCLearn/InspectorDecorator",
+        "VRCLearn/VRCIcons"
+    ]
+}
