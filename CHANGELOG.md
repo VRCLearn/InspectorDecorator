@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Declare VRCIcons 1.0.0 or later as a VPM dependency. UPM installation remains independent.
+
 - Add a shared UnityDecorator home page in Preferences for language selection, installed versions, settings shortcuts and the VRCLearn GitHub link.
 - Store preferences separately from favorites under `UserSettings/UnityDecorator/`.
 - Align component shortcuts with HierarchyDecorator: plain click toggles native-enabled components, Alt-click inspects, and Ctrl/Shift/Command clicks remain native.

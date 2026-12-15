@@ -25,5 +25,7 @@
         "url": "https://github.com/VRCLearn/InspectorDecorator/issues"
     },
     "dependencies": {},
-    "vpmDependencies": {}
+    "vpmDependencies": {
+        "com.vrclearn.vrcicons": ">=1.0.0"
+    }
 }

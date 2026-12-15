@@ -13,6 +13,8 @@ Fixed inspectors use Unity's native `InspectorElement`, so IMGUI and UI Toolkit 
 
 ## Install this development build
 
+The VPM manifest requires VRCIcons 1.0.0 or later. Local installation through Unity Package Manager works without it.
+
 This build is still being adjusted locally. In Unity's Package Manager, choose **Add package from disk** and select this checkout's root `package.json`.
 
 Alternatively, copy the package into `Packages/com.vrclearn.inspectordecorator`, or copy the `InspectorDecorator` folder and its `.meta` file into `Assets/VRCLearn/`. Keep the license and copyright notices with source distributions. Install only one copy per Unity project. No VPM listing or release archive is published yet.
