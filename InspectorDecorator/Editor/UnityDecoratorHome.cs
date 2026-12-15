@@ -7,7 +7,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace InspectorDecorator.Editor
+namespace VRCLearn.InspectorDecorator.Editor
 {
     internal sealed class UnityDecoratorHome : SettingsProvider
     {

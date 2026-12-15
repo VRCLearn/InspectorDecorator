@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace InspectorDecorator.Editor
+namespace VRCLearn.InspectorDecorator.Editor
 {
     internal enum SettingsLanguage
     {
@@ -24,14 +24,15 @@ namespace InspectorDecorator.Editor
         private static readonly string[] LanguageCodes = { "auto", "en-US", "ja-JP", "ko-KR", "zh-TW", "zh-CN" };
         internal static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
-        // English source text is the fallback. Columns: Japanese, Korean, traditional and simplified Chinese.
         private static readonly Dictionary<string, string[]> Translations = new Dictionary<string, string[]>
         {
             { "Language", new[] { "言語", "언어", "語言", "语言" } },
-            { "Restore Default Settings", new[] { "既定の設定に戻す", "기본 설정 복원", "恢復預設設定", "恢复默认设置" } },
-            { "Restore", new[] { "元に戻す", "복원", "恢復", "恢复" } },
             { "Restore Defaults", new[] { "既定に戻す", "기본값 복원", "恢復預設", "恢复默认" } },
             { "No settings to reset", new[] { "リセットできる設定はありません", "초기화할 설정이 없습니다", "沒有可重設的設定", "暂无可重置的设置" } },
+            { "Restore Default Settings", new[] { "既定の設定に戻す", "기본 설정 복원", "恢復預設設定", "恢复默认设置" } },
+            { "Restore", new[] { "元に戻す", "복원", "恢復", "恢复" } },
+            { "GitHub Repository", new[] { "GitHub リポジトリ", "GitHub 저장소", "GitHub 儲存庫", "GitHub 仓库" } },
+            { "Cancel", new[] { "キャンセル", "취소", "取消", "取消" } },
             { "Check for Updates", new[] { "更新を確認", "업데이트 확인", "檢查更新", "检查更新" } },
             { "Checking…", new[] { "確認中…", "확인 중…", "檢查中…", "检查中…" } },
             { "Open Release", new[] { "リリースを開く", "릴리스 열기", "開啟發行頁", "打开发布页" } },
@@ -42,60 +43,76 @@ namespace InspectorDecorator.Editor
             { "Local is newer", new[] { "ローカル版が新しい", "로컬 버전이 최신", "本機版本較新", "本地版本较新" } },
             { "Up to date", new[] { "最新版です", "최신 버전", "已是最新版", "已是最新版" } },
             { "Installed Tools", new[] { "インストール済みツール", "설치된 도구", "已安裝的工具", "已安装的工具" } },
-            { "GitHub Repository", new[] { "GitHub リポジトリ", "GitHub 저장소", "GitHub 儲存庫", "GitHub 仓库" } },
+            { "UnityDecorator Home", new[] { "UnityDecorator ホーム", "UnityDecorator 홈", "UnityDecorator 首頁", "UnityDecorator 首页" } },
             { "General", new[] { "一般", "일반", "一般", "常规" } },
             { "Visual", new[] { "外観", "모양", "外觀", "外观" } },
-            { "Icons", new[] { "アイコン", "아이콘", "圖示", "图标" } },
-            { "Remove", new[] { "削除", "제거", "移除", "移除" } },
-            { "Cancel", new[] { "キャンセル", "취소", "取消", "取消" } },
-            { "Show", new[] { "表示", "표시", "顯示", "显示" } },
-            { "Enable Icons", new[] { "アイコンを有効化", "아이콘 활성화", "啟用圖示", "启用图标" } },
-            { "Inspector Toolbar", new[] { "Inspector ツールバー", "Inspector 도구 모음", "Inspector 工具列", "Inspector 工具栏" } },
-            { "Show Header Shortcuts", new[] { "ヘッダーショートカットを表示", "헤더 바로 가기 표시", "顯示標題快捷入口", "显示标题快捷入口" } },
-            { "Show Favorites Button", new[] { "お気に入りボタンを表示", "즐겨찾기 버튼 표시", "顯示收藏按鈕", "显示收藏按钮" } },
-            { "Component Icons", new[] { "コンポーネントアイコン", "컴포넌트 아이콘", "元件圖示", "组件图标" } },
-            { "Show Component Icons", new[] { "コンポーネントアイコンを表示", "컴포넌트 아이콘 표시", "顯示元件圖示", "显示组件图标" } },
-            { "Click To Toggle Component", new[] { "クリックでコンポーネントを切り替え", "클릭으로 컴포넌트 전환", "點擊切換元件", "点击切换组件" } },
-            { "Will clicking the icon toggle the component", new[] { "アイコンをクリックしてコンポーネントの有効状態を切り替えます。", "아이콘을 클릭하여 컴포넌트의 활성 상태를 전환합니다.", "點擊圖示以切換元件的啟用狀態。", "点击图标以切换组件的启用状态。" } },
-            { "Click to toggle; Alt-click to inspect.", new[] { "クリックで切り替え、Alt+クリックで検査。", "클릭하여 전환하고 Alt+클릭하여 검사합니다.", "點擊切換，Alt+點擊檢視。", "点击切换，Alt+点击检查。" } },
-            { "Alt-click to inspect.", new[] { "Alt+クリックで検査。", "Alt+클릭하여 검사합니다.", "Alt+點擊檢視。", "Alt+点击检查。" } },
-            { "Dim Disabled Components", new[] { "無効なコンポーネントを暗くする", "비활성 컴포넌트 흐리게", "淡化停用的元件", "淡化禁用的组件" } },
-            { "Favorites", new[] { "お気に入り", "즐겨찾기", "收藏", "收藏" } },
-            { "Inspector Favorites", new[] { "Inspector のお気に入り", "Inspector 즐겨찾기", "Inspector 收藏", "Inspector 收藏" } },
-            { "Bookmark Object", new[] { "オブジェクトをお気に入りに追加", "오브젝트 즐겨찾기 추가", "收藏物件", "收藏对象" } },
-            { "Remove Bookmark", new[] { "お気に入りから削除", "즐겨찾기 해제", "取消收藏", "取消收藏" } },
-            { "Open Favorites", new[] { "お気に入りを開く", "즐겨찾기 열기", "開啟收藏", "打开收藏" } },
-            { "Inspect", new[] { "インスペクターを開く", "Inspector 열기", "檢視", "检查" } },
-            { "Inspect Component", new[] { "コンポーネントを検査", "컴포넌트 검사", "檢視元件", "检查组件" } },
-            { "Inspect Object", new[] { "オブジェクトを検査", "오브젝트 검사", "檢視物件", "检查对象" } },
-            { "Right-click for favorites", new[] { "右クリックでお気に入りを表示", "오른쪽 클릭으로 즐겨찾기", "右鍵開啟收藏選項", "右键打开收藏选项" } },
-            { "Add Selection", new[] { "選択項目を追加", "선택 항목 추가", "新增選取項目", "添加所选项" } },
-            { "Drag objects, components or assets here", new[] { "オブジェクト、コンポーネント、アセットをここにドラッグ", "오브젝트, 컴포넌트 또는 에셋을 여기에 드래그", "將物件、元件或資源拖曳至此", "将对象、组件或资源拖到此处" } },
-            { "No favorites yet", new[] { "お気に入りはまだありません", "즐겨찾기가 없습니다", "尚無收藏", "暂无收藏" } },
-            { "No matching favorites", new[] { "一致するお気に入りがありません", "일치하는 즐겨찾기가 없습니다", "沒有符合的收藏", "没有匹配的收藏" } },
-            { "Unavailable", new[] { "利用できません", "사용 불가", "無法使用", "不可用" } },
-            { "Target missing or scene not loaded", new[] { "対象がないか、シーンが読み込まれていません", "대상이 없거나 씬이 로드되지 않았습니다", "目標遺失或場景尚未載入", "目标丢失或场景尚未加载" } },
-            { "Move Up", new[] { "上へ移動", "위로 이동", "向上移動", "上移" } },
-            { "Move Down", new[] { "下へ移動", "아래로 이동", "向下移動", "下移" } },
+            { "Shortcuts", new[] { "ショートカット", "단축키", "快速鍵", "快捷键" } },
+            { "Navigation", new[] { "ナビゲーション", "탐색", "導覽", "导航" } },
+            { "Show Navigation Bar", new[] { "ナビゲーションバーを表示", "탐색 모음 표시", "顯示導覽列", "显示导航栏" } },
+            { "Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.", new[] { "ゲームオブジェクトやアセットをバーにドラッグします。ドラッグで並べ替え、右クリックで削除できます。", "게임 오브젝트나 에셋을 탐색 모음으로 드래그하세요. 드래그하여 순서를 바꾸고 우클릭하여 삭제합니다.", "將遊戲物件或資產拖到導覽列。拖曳可排序，按右鍵可移除。", "把游戏对象或资源拖到导航栏。拖动可排序，右键可移除。" } },
+            { "Components", new[] { "コンポーネント", "컴포넌트", "元件", "组件" } },
+            { "Alt-drag to Pin a Component", new[] { "Alt＋ドラッグでコンポーネントを固定", "Alt 키를 누르고 드래그하여 컴포넌트 고정", "按住 Alt 拖曳以固定元件", "按住 Alt 拖动以固定组件" } },
+            { "Copy Multiple Components", new[] { "複数のコンポーネントをコピー", "여러 컴포넌트 복사", "複製多個元件", "复制多个组件" } },
+            { "Save Changes in Play Mode", new[] { "再生中の変更を保存", "플레이 모드 변경 사항 저장", "儲存播放模式中的變更", "保存播放模式下的改动" } },
+            { "Click Save on a component to keep its current values when Play Mode ends. Click again to cancel.", new[] { "コンポーネントの保存ボタンで、クリック時の値を再生終了後に反映します。もう一度クリックすると取り消せます。", "컴포넌트의 저장을 클릭하면 그 시점의 값이 플레이 모드 종료 후 적용됩니다. 다시 클릭하면 취소됩니다.", "按一下元件上的儲存按鈕，結束播放時套用當下的值。再次按一下可取消。", "点击组件上的保存按钮，退出播放时应用点击那一刻的值。再次点击可取消。" } },
+            { "Reset Script Fields", new[] { "スクリプトのフィールドをリセット", "스크립트 필드 초기화", "重設腳本欄位", "重置脚本字段" } },
+            { "Hover a field to reset it or use its context menu. Prefab overrides revert to the prefab value.", new[] { "フィールドにマウスを重ねるか、右クリックでリセットします。プレハブでは上書きした値を元に戻します。", "필드에 마우스를 올리거나 우클릭 메뉴에서 초기화하세요. 프리팹 오버라이드는 프리팹 값으로 돌아갑니다.", "將游標移到欄位或按右鍵即可重設。預製物件的覆寫項目會還原為原始值。", "悬停时点击重置按钮，或使用右键菜单。预制体实例中被覆盖的字段会恢复为预制体的值。" } },
+            { "Component Headers", new[] { "コンポーネントのヘッダー", "컴포넌트 헤더", "元件標題列", "组件标题栏" } },
+            { "Minimal Mode", new[] { "ミニマルモード", "간소화 모드", "極簡模式", "极简模式" } },
+            { "Show component actions on hover. Keep the context menu available.", new[] { "マウスを重ねると操作ボタンを表示します。メニューは常に使用できます。", "마우스를 올리면 작업 버튼이 표시됩니다. 메뉴는 항상 사용할 수 있습니다.", "游標停留時才顯示操作按鈕，選單仍可隨時使用。", "悬停时显示操作按钮，菜单始终可用。" } },
+            { "Hide Help", new[] { "ヘルプを非表示", "도움말 숨기기", "隱藏說明", "隐藏帮助" } },
+            { "Hide Presets", new[] { "プリセットを非表示", "프리셋 숨기기", "隱藏預設集", "隐藏预设" } },
+            { "Hide Script Field", new[] { "スクリプト欄を非表示", "스크립트 필드 숨기기", "隱藏腳本欄位", "隐藏脚本字段" } },
+            { "Click the script icon to locate the script. Double-click to open it.", new[] { "アイコンをクリックしてスクリプトを表示し、ダブルクリックで開きます。", "스크립트 아이콘을 클릭하여 위치를 찾고 더블 클릭하여 엽니다.", "按一下腳本圖示可定位腳本，按兩下可開啟。", "单击脚本图标可定位脚本，双击可打开。" } },
+            { "Animations", new[] { "アニメーション", "애니메이션", "動畫", "动画" } },
+            { "Expand and Collapse", new[] { "展開と折りたたみ", "펼치기 및 접기", "展開與摺疊", "展开和折叠" } },
+            { "Remove Component", new[] { "コンポーネントの削除", "컴포넌트 제거", "移除元件", "移除组件" } },
+            { "Inspector Shortcuts", new[] { "インスペクターのショートカット", "인스펙터 단축키", "檢視視窗快速鍵", "检视窗口快捷键" } },
+            { "Focus the Inspector and hover a component header. Shortcuts pause while typing.", new[] { "インスペクターにフォーカスしてヘッダーにマウスを重ねます。文字入力中は無効です。", "인스펙터에 포커스를 두고 컴포넌트 헤더에 마우스를 올리세요. 입력 중에는 단축키가 꺼집니다.", "先讓檢視視窗取得焦點，再將游標移到元件標題列。輸入文字時暫停快速鍵。", "先让检视窗口获得焦点，再把鼠标移到组件标题栏。输入文字时暂停快捷键。" } },
+            { "Collapse or Expand All", new[] { "すべて開閉", "모두 접기 또는 펼치기", "全部摺疊或展開", "全部折叠或展开" } },
+            { "Expand Only This Component", new[] { "このコンポーネントだけ展開", "이 컴포넌트만 펼치기", "僅展開此元件", "仅展开当前组件" } },
+            { "Reset InspectorDecorator preferences? Bookmarks and language will be kept.", new[] { "InspectorDecorator の設定をリセットしますか？ブックマークと言語は保持されます。", "InspectorDecorator 설정을 초기화할까요? 즐겨찾기와 언어는 유지됩니다.", "要重設 InspectorDecorator 偏好設定嗎？收藏與語言將保留。", "要恢复 InspectorDecorator 的默认设置吗？收藏和语言将保留。" } },
+            { "Back", new[] { "戻る", "뒤로", "上一個", "后退" } },
+            { "Forward", new[] { "進む", "앞으로", "下一個", "前进" } },
+            { "Drag here to bookmark", new[] { "ここにドラッグして登録", "여기에 드래그하여 즐겨찾기 추가", "拖到此處即可收藏", "拖到这里即可收藏" } },
+            { "More Bookmarks", new[] { "その他のブックマーク", "즐겨찾기 더 보기", "更多收藏", "更多收藏" } },
+            { "Object unavailable", new[] { "オブジェクトが見つかりません", "오브젝트를 찾을 수 없음", "物件無法使用", "对象不可用" } },
+            { "Add Bookmark", new[] { "ブックマークに追加", "즐겨찾기 추가", "加入收藏", "添加收藏" } },
+            { "Remove Bookmark", new[] { "ブックマークから削除", "즐겨찾기에서 제거", "移除收藏", "移除收藏" } },
+            { "Move Bookmark", new[] { "ブックマークを移動", "즐겨찾기 이동", "移動收藏", "移动收藏" } },
+            { "Move to Front", new[] { "先頭に移動", "맨 앞으로 이동", "移至最前", "移到最前" } },
+            { "Toggle Component", new[] { "コンポーネントの有効と無効を切り替え", "컴포넌트 켜기 및 끄기", "切換元件啟用狀態", "切换组件启用状态" } },
+            { "Copy Component", new[] { "コンポーネントをコピー", "컴포넌트 복사", "複製元件", "复制组件" } },
+            { "Remove from Clipboard", new[] { "クリップボードから削除", "클립보드에서 제거", "從剪貼簿移除", "从剪贴板移除" } },
+            { "Paste Component Values", new[] { "コンポーネントの値を貼り付け", "컴포넌트 값 붙여넣기", "貼上元件值", "粘贴组件值" } },
+            { "Paste Components", new[] { "コンポーネントを貼り付け", "컴포넌트 붙여넣기", "貼上元件", "粘贴组件" } },
+            { "Paste {0} Component", new[] { "コンポーネントを {0} 個貼り付け", "컴포넌트 {0}개 붙여넣기", "貼上 {0} 個元件", "粘贴 {0} 个组件" } },
+            { "Paste {0} Components", new[] { "コンポーネントを {0} 個貼り付け", "컴포넌트 {0}개 붙여넣기", "貼上 {0} 個元件", "粘贴 {0} 个组件" } },
+            { "Paste values in a matching header", new[] { "同じ種類のヘッダーで貼り付け", "같은 유형의 헤더에서 붙여넣기", "在同類元件標題列貼上", "在同类组件标题栏粘贴" } },
+            { "Clear Component Clipboard", new[] { "クリップボードを空にする", "컴포넌트 클립보드 비우기", "清空元件剪貼簿", "清空组件剪贴板" } },
+            { "Keep Play Mode Values", new[] { "再生中の値を保存", "플레이 모드 값 저장", "保留播放模式中的值", "保留播放模式下的值" } },
+            { "Cancel Saved Values", new[] { "値の保存を取り消す", "값 저장 취소", "取消儲存", "取消保存" } },
+            { "Could not restore component or scene reference", new[] { "コンポーネントまたはシーン参照を復元できません", "컴포넌트 또는 씬 참조를 복원할 수 없습니다", "無法還原元件或場景參照", "无法恢复组件或场景引用" } },
+            { "Cannot add these components to this object.", new[] { "このオブジェクトにコンポーネントを追加できません。", "이 오브젝트에 컴포넌트를 추가할 수 없습니다.", "無法將這些元件加入此物件。", "无法将这些组件添加到此对象。" } },
+            { "Could not paste these component values.", new[] { "コンポーネントの値を貼り付けられません。", "컴포넌트 값을 붙여넣을 수 없습니다.", "無法貼上這些元件值。", "无法粘贴这些组件值。" } },
+            { "This component is required or read-only.", new[] { "このコンポーネントは必須または読み取り専用です。", "필수 또는 읽기 전용 컴포넌트입니다.", "這個元件為必要元件或唯讀。", "该组件为必需组件或只读。" } },
+            { "This component references an object created during Play Mode.", new[] { "このコンポーネントは再生中に作成されたオブジェクトを参照しています。", "이 컴포넌트는 플레이 중에 생성된 오브젝트를 참조합니다.", "此元件參照了播放時建立的物件。", "该组件引用了播放时创建的对象。" } },
+            { "Reset to Prefab Value", new[] { "プレハブの値に戻す", "프리팹 값으로 초기화", "還原預製物件的值", "恢复为预制体的值" } },
+            { "Reset to Script Default", new[] { "スクリプトの既定値に戻す", "스크립트 기본값으로 초기화", "還原腳本預設值", "恢复为脚本默认值" } },
+            { "No default value for this field.", new[] { "このフィールドに既定値がありません。", "이 필드에 기본값이 없습니다.", "此欄位沒有預設值。", "该字段没有默认值。" } },
             { "Pin", new[] { "固定", "고정", "固定", "固定" } },
             { "Unpin", new[] { "固定を解除", "고정 해제", "取消固定", "取消固定" } },
             { "Close", new[] { "閉じる", "닫기", "關閉", "关闭" } },
-            { "Missing Script", new[] { "スクリプトがありません", "누락된 스크립트", "遺失腳本", "缺失脚本" } },
-            { "Restore the default Inspector settings? Favorites will be kept.", new[] { "Inspector 設定を既定値に戻しますか？お気に入りは保持されます。", "Inspector 설정을 복원할까요? 즐겨찾기는 유지됩니다.", "要恢復 Inspector 預設設定嗎？收藏會保留。", "要恢复 Inspector 默认设置吗？收藏会保留。" } },
-            { "The target is unavailable. Reopen its scene.", new[] { "対象を利用できません。シーンを開き直してください。", "대상을 사용할 수 없습니다. 씬을 다시 여세요.", "目標無法使用。請重新開啟其場景。", "目标不可用。请重新打开其场景。" } },
-            { "Favorite(s) added", new[] { "お気に入りを追加しました", "즐겨찾기 추가됨", "已新增收藏", "已添加收藏" } },
-            { "Personal favorites are saved in UserSettings/UnityDecorator/InspectorDecorator.Data.asset.", new[] { "個人のお気に入りは UserSettings/UnityDecorator/InspectorDecorator.Data.asset に保存されます。", "개인 즐겨찾기는 UserSettings/UnityDecorator/InspectorDecorator.Data.asset에 저장됩니다.", "個人收藏儲存於 UserSettings/UnityDecorator/InspectorDecorator.Data.asset。", "个人收藏保存在 UserSettings/UnityDecorator/InspectorDecorator.Data.asset。" } },
         };
 
         private static readonly Dictionary<string, GUIContent> Contents = new Dictionary<string, GUIContent>();
-        private static readonly Dictionary<string, GUIContent[]> EnumContents = new Dictionary<string, GUIContent[]>();
-        private static SettingsLanguage language;
+        private static SettingsLanguage language = SettingsLanguage.Auto;
         private static SettingsLanguage automaticLanguage = SettingsLanguage.English;
 
         static SettingsLocalization()
         {
-            // A first GUI access can happen while DockArea is being serialized.
-            // Read EditorPrefs on the next editor tick, never in the type initializer.
+            // DockArea can deserialize GUIContent owners before Unity permits native
+            // preference and system-language queries. Static lookups stay managed-only.
             EditorApplication.update += InitializeLanguage;
         }
 
@@ -113,8 +130,21 @@ namespace InspectorDecorator.Editor
         private static void ApplyLanguage()
         {
             language = LoadLanguage();
-            // Auto can stay selected while its resolved language changes at startup.
+            // Auto may still be Auto while its resolved language changed from the
+            // safe English fallback. Refresh existing GUIContent references as well.
             RefreshContents();
+            UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+        }
+
+        private static void RefreshContents()
+        {
+            foreach (KeyValuePair<string, GUIContent> entry in Contents)
+            {
+                int separator = entry.Key.IndexOf('\0');
+                entry.Value.text = Text(entry.Key.Substring(0, separator));
+                entry.Value.tooltip = Text(entry.Key.Substring(separator + 1));
+            }
+            LanguageChanged?.Invoke();
         }
 
         internal static event Action LanguageChanged;
@@ -156,20 +186,6 @@ namespace InspectorDecorator.Editor
             }
         }
 
-        private static void RefreshContents()
-        {
-            // Update existing GUIContent references, including cached tabs and context menus.
-            foreach (KeyValuePair<string, GUIContent> entry in Contents)
-            {
-                int separator = entry.Key.IndexOf('\0');
-                entry.Value.text = Text(entry.Key.Substring(0, separator));
-                entry.Value.tooltip = Text(entry.Key.Substring(separator + 1));
-            }
-
-            LanguageChanged?.Invoke();
-            UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
-        }
-
         internal static string Text(string source)
         {
             SettingsLanguage resolvedLanguage = language == SettingsLanguage.Auto ? automaticLanguage : language;
@@ -190,24 +206,5 @@ namespace InspectorDecorator.Editor
             return content;
         }
 
-        internal static GUIContent Icon(string icon, string tooltip)
-        {
-            GUIContent content = Content(string.Empty, tooltip);
-            content.image = EditorGUIUtility.IconContent(icon).image;
-            return content;
-        }
-
-        internal static GUIContent[] EnumLabels(string[] names)
-        {
-            string key = string.Join("\0", names);
-            if (!EnumContents.TryGetValue(key, out GUIContent[] labels))
-            {
-                labels = new GUIContent[names.Length];
-                for (int i = 0; i < names.Length; i++)
-                    labels[i] = Content(names[i]);
-                EnumContents.Add(key, labels);
-            }
-            return labels;
-        }
     }
 }

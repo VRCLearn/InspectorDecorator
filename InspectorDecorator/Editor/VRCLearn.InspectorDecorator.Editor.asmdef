@@ -1,6 +1,6 @@
 {
     "name": "VRCLearn.InspectorDecorator.Editor",
-    "rootNamespace": "InspectorDecorator.Editor",
+    "rootNamespace": "VRCLearn.InspectorDecorator.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"
