@@ -15,6 +15,8 @@ namespace VRCLearn.InspectorDecorator.Editor
             public bool navigation = true;
             public bool showBookmarkNames;
             public bool componentWindows = true;
+            public bool allowMultipleWindows = true;
+            public int windowsPerComponent = 3;
             public bool clipboard = true;
             public bool saveInPlayMode = true;
             public bool fieldReset = true;

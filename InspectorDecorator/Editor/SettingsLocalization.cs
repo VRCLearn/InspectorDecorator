@@ -52,6 +52,8 @@ namespace VRCLearn.InspectorDecorator.Editor
             { "Show Navigation Bar", new[] { "ナビゲーションバーを表示", "탐색 모음 표시", "顯示導覽列", "显示导航栏" } },
             { "Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.", new[] { "ゲームオブジェクトやアセットをバーにドラッグします。ドラッグで並べ替え、右クリックで削除できます。", "게임 오브젝트나 에셋을 탐색 모음으로 드래그하세요. 드래그하여 순서를 바꾸고 우클릭하여 삭제합니다.", "將遊戲物件或資產拖到導覽列。拖曳可排序，按右鍵可移除。", "把游戏对象或资源拖到导航栏。拖动可排序，右键可移除。" } },
             { "Components", new[] { "コンポーネント", "컴포넌트", "元件", "组件" } },
+            { "Allow Multiple Windows per Component", new[] { "同じコンポーネントの複数ウィンドウを許可", "같은 컴포넌트에 여러 창 허용", "允許同一元件開啟多個視窗", "允许同一组件打开多个窗口" } },
+            { "Windows per Component", new[] { "コンポーネントごとの上限", "컴포넌트당 최대 창 수", "每個元件的視窗上限", "每个组件的窗口上限" } },
             { "Alt-click to Open, Alt-drag to Pin", new[] { "Alt＋クリックで開く、Alt＋ドラッグで固定", "Alt+클릭으로 열기, Alt+드래그로 고정", "Alt＋點擊開啟，Alt＋拖曳固定", "Alt＋点击打开，Alt＋拖动固定" } },
             { "Copy Multiple Components", new[] { "複数のコンポーネントをコピー", "여러 컴포넌트 복사", "複製多個元件", "复制多个组件" } },
             { "Save Changes in Play Mode", new[] { "再生中の変更を保存", "플레이 모드 변경 사항 저장", "儲存播放模式中的變更", "保存播放模式下的改动" } },

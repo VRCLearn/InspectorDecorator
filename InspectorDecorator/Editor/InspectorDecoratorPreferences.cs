@@ -37,6 +37,12 @@ namespace VRCLearn.InspectorDecorator.Editor
                     Panel.Tip("Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.");
                     Panel.Section("Components");
                     Panel.Toggle("Alt-click to Open, Alt-drag to Pin", ref s.componentWindows);
+                    using (new EditorGUI.DisabledScope(!s.componentWindows))
+                    {
+                        Panel.Toggle("Allow Multiple Windows per Component", ref s.allowMultipleWindows);
+                        using (new EditorGUI.DisabledScope(!s.allowMultipleWindows))
+                            s.windowsPerComponent = Mathf.Max(2, EditorGUI.DelayedIntField(Panel.Input("Windows per Component"), s.windowsPerComponent));
+                    }
                     Panel.Toggle("Copy Multiple Components", ref s.clipboard);
                     Panel.Toggle("Save Changes in Play Mode", ref s.saveInPlayMode);
                     Panel.Tip("Click Save on a component to keep its current values when Play Mode ends. Click again to cancel.");

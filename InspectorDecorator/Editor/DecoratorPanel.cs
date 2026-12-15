@@ -60,6 +60,17 @@ namespace VRCLearn.InspectorDecorator.Editor
             EditorGUI.DrawRect(new Rect(r.x, r.yMax - 5, r.width, 1), new Color(0.5f, 0.5f, 0.5f, 0.24f));
         }
 
+        internal Rect Input(string label)
+        {
+            Rect r = Row(23);
+            float width = Mathf.Min(132f, r.width * 0.46f);
+            r.y += 2;
+            r.height = 18;
+            GUI.Label(new Rect(r.x, r.y, r.width - width - 4, 18), SettingsLocalization.Content(label));
+            r.xMin = r.xMax - width;
+            return r;
+        }
+
         internal void Toggle(string label, ref bool value, string shortcut = null)
         {
             Rect r = Row(22);

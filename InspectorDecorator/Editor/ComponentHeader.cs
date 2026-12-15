@@ -29,6 +29,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         private Vector2 down;
         private Rect dragSource;
         private bool dragCollapsed;
+        private bool reusedWindow;
         private int dragControl;
         private bool scriptClick;
         private ComponentInspectorWindow dragging;
@@ -136,6 +137,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                 scriptClick = canOpen && !e.alt && icon.Contains(e.mousePosition);
                 if (!pin && !scriptClick) return;
                 GUIUtility.hotControl = dragControl = id;
+                reusedWindow = false;
                 down = GUIUtility.GUIToScreenPoint(e.mousePosition);
                 if (pin)
                 {
@@ -157,11 +159,12 @@ namespace VRCLearn.InspectorDecorator.Editor
             if (e.type == EventType.MouseDrag)
             {
                 Vector2 delta = GUIUtility.GUIToScreenPoint(e.mousePosition) - down;
-                if (!scriptClick && (dragging || delta.sqrMagnitude >= 16))
+                if (!scriptClick && !reusedWindow && (dragging || delta.sqrMagnitude >= 16))
                 {
                     if (!dragging)
                         dragging = ComponentInspectorWindow.OpenDrag(Item, surface.Window, dragSource, dragCollapsed);
                     if (dragging) dragging.Follow(dragSource.position + delta);
+                    else reusedWindow = true;
                 }
                 e.Use();
             }
@@ -169,7 +172,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                      e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
                 GUIUtility.hotControl = dragControl = 0;
-                if (e.type == EventType.MouseUp && !scriptClick)
+                if (e.type == EventType.MouseUp && !scriptClick && !reusedWindow)
                 {
                     if (dragging)
                         dragging.Follow(dragSource.position + (GUIUtility.GUIToScreenPoint(e.mousePosition) - down));

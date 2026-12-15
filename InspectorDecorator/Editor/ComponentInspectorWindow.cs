@@ -53,6 +53,25 @@ namespace VRCLearn.InspectorDecorator.Editor
             return new Rect(anchor, size);
         }
 
+        private static bool FocusAtLimit(Component target)
+        {
+            var options = InspectorOptions.Current;
+            int limit = options.allowMultipleWindows ? Mathf.Max(2, options.windowsPerComponent) : 1;
+            ComponentInspectorWindow match = null;
+            int count = 0;
+            // Only scan this package’s window type on an open request. Include pending windows.
+            foreach (var window in Resources.FindObjectsOfTypeAll<ComponentInspectorWindow>())
+            {
+                if (!window || window.component != target) continue;
+                count++;
+                if (window != pendingWindow && (!match || window == transientWindow))
+                    match = window;
+            }
+            if (count < limit) return false;
+            if (match) match.Focus();
+            return true;
+        }
+
         internal static void OpenBeside(Component component, EditorWindow source, float top)
         {
             Rect bounds = source.position;
@@ -72,6 +91,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         private static ComponentInspectorWindow Open(Component component, EditorWindow source, Rect bounds,
             bool pinned, bool useSourceSize)
         {
+            if (FocusAtLimit(component)) return null;
             var window = CreateInstance<ComponentInspectorWindow>();
             window.component = component;
             window.pinned = pinned;
