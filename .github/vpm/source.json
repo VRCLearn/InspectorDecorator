@@ -20,5 +20,22 @@
     "githubRepos": [
         "VRCLearn/InspectorDecorator",
         "VRCLearn/VRCIcons"
-    ]
+    ],
+    "localizations": {
+        "zh-CN": {
+            "description": "为 Unity 检视窗口提供组件快捷操作、固定检视窗口和个人收藏。"
+        },
+        "zh-TW": {
+            "description": "為 Unity 檢視視窗提供元件快捷操作、固定檢視視窗和個人收藏。"
+        },
+        "ja-JP": {
+            "description": "Unity の Inspector でコンポーネントのショートカット、固定インスペクター、個人用のお気に入りを利用できます。"
+        },
+        "ko-KR": {
+            "description": "Unity 인스펙터에서 컴포넌트 바로 가기, 고정 인스펙터 및 개인 즐겨찾기를 제공합니다."
+        }
+    },
+    "bannerUrl": "vrclearn-banner.png",
+    "bannerDarkUrl": "vrclearn-banner-dark.png",
+    "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png"
 }
