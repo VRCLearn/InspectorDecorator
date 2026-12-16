@@ -156,6 +156,13 @@ namespace VRCLearn.InspectorDecorator.Editor
             var overflow = EditorWindow.focusedWindow;
             Check(overflow && overflow.GetType().DeclaringType == typeof(InspectorNavigation),
                 "Narrow bar opens the bookmark search popup");
+            overflow.SendEvent(new Event { type = EventType.MouseDown, button = 2, mousePosition = new Vector2(80, 38) });
+            yield return 0.2;
+            Check(overflow && bookmarks.Count == 3 && bookmarks[0].Resolve() == target && source,
+                "Middle click removes only the bookmark in overflow");
+            Undo.PerformUndo();
+            yield return 0.2;
+            Check(bookmarks.Count == 4 && bookmarks[0].Resolve() == source, "Undo restores the overflow bookmark");
             overflow.Close();
             inspector.Focus();
             bookmarks.Remove(bookmarks[3]);

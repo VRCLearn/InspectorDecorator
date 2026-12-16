@@ -112,6 +112,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         private Bookmark pressed;
         private Vector2 down;
         private int drop = -1;
+        private int pressedControl;
         private bool reordering;
         private GUIStyle label;
         private static GUIStyle buttonStyle;
@@ -242,7 +243,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                 count++;
             }
 
-            if (count < entries.Count)
+            if (count < entries.Count && area.width >= OverflowWidth)
             {
                 area.xMax -= OverflowWidth;
                 var more = new Rect(area.xMax, area.y, OverflowWidth, area.height);
@@ -272,19 +273,21 @@ namespace VRCLearn.InspectorDecorator.Editor
                 HandleEntry(entry, rect);
                 x += entry.width;
             }
-            if (reordering)
+            if (pressed != null)
             {
-                drop = area.Contains(evt.mousePosition) ? gap : -1;
-                if (evt.rawType == EventType.MouseUp || evt.type == EventType.Ignore ||
+                // A pressed entry can move into overflow before the pointer is released.
+                bool captured = GUIUtility.hotControl == pressedControl;
+                drop = reordering && area.Contains(evt.mousePosition) ? gap : -1;
+                if (!captured || evt.rawType == EventType.MouseUp || evt.type == EventType.Ignore ||
                     (evt.type == EventType.KeyDown && evt.keyCode == KeyCode.Escape))
                 {
-                    if (evt.type == EventType.MouseUp && drop >= 0)
+                    if (captured && evt.type == EventType.MouseUp && evt.button == 0 && drop >= 0)
                         InspectorBookmarks.instance.Move(pressed, gap);
-                    GUIUtility.hotControl = 0;
+                    if (captured) GUIUtility.hotControl = 0;
                     pressed = null;
                     reordering = false;
                     drop = -1;
-                    if (evt.type != EventType.Ignore)
+                    if (captured && evt.type != EventType.Ignore && evt.type != EventType.Used)
                         evt.Use();
                 }
                 if (evt.rawType == EventType.MouseDrag)
@@ -346,6 +349,7 @@ namespace VRCLearn.InspectorDecorator.Editor
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 0)
             {
+                pressedControl = id;
                 GUIUtility.hotControl = id;
                 pressed = entry.item;
                 down = evt.mousePosition;
@@ -358,7 +362,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                     reordering = true;
                     evt.Use();
                 }
-                else if (!reordering && evt.type == EventType.MouseUp)
+                else if (!reordering && evt.type == EventType.MouseUp && evt.button == 0)
                 {
                     GUIUtility.hotControl = 0;
                     pressed = null;
@@ -477,7 +481,8 @@ namespace VRCLearn.InspectorDecorator.Editor
                 Rect viewport = new Rect(2, 27, rect.width - 4, rect.height - 29);
                 visible.Clear();
                 foreach (Entry entry in owner.entries)
-                    if (entry.name.text.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || entry.name.tooltip.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (entry.name.text.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        entry.name.tooltip.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
                         visible.Add(entry);
                 if (visible.Count == 0)
                 {
@@ -485,12 +490,16 @@ namespace VRCLearn.InspectorDecorator.Editor
                     return;
                 }
                 var content = new Rect(0, 0, viewport.width - 16, visible.Count * 22);
+                Event evt = Event.current;
+                bool remove = evt.type == EventType.MouseDown && evt.button == 2 && viewport.Contains(evt.mousePosition);
                 scroll = GUI.BeginScrollView(viewport, scroll, content);
                 for (int i = 0; i < visible.Count; i++)
                 {
                     Entry entry = visible[i];
                     Rect row = new Rect(0, i * 22, content.width - 22, 22);
                     owner.DrawEntry(entry, row);
+                    bool middleClick = remove && row.Contains(evt.mousePosition);
+                    if (middleClick) evt.Use();
                     if (GUI.Button(row, GUIContent.none, GUIStyle.none) && entry.target != null)
                     {
                         GUI.EndScrollView();
@@ -498,7 +507,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                         entry.item.Open();
                         return;
                     }
-                    if (Button(new Rect(row.xMax, row.y, 22, 22), SettingsLocalization.Content("×", "Remove Bookmark")))
+                    if (middleClick || Button(new Rect(row.xMax, row.y, 22, 22), SettingsLocalization.Content("×", "Remove Bookmark")))
                     {
                         InspectorBookmarks.instance.Remove(entry.item);
                         owner.Invalidate();
