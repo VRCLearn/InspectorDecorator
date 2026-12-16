@@ -48,8 +48,8 @@ Restoring defaults keeps bookmarks and language. Custom component inspectors con
 
 ## Installation
 
-Use **Add package from disk** in Unity Package Manager and select this repository's `package.json`. VPM installations include VRCIcons 1.0.0 or later. InspectorDecorator also works independently without it. The package adds no runtime assembly.
+Add the [VPM repository](https://vrclearn.github.io/InspectorDecorator/) or install the UnityPackage from [Releases](https://github.com/VRCLearn/InspectorDecorator/releases). For a local UPM checkout, use **Add package from disk** in Unity Package Manager and select this repository's `package.json`. VPM installations include VRCIcons 1.0.0 or later. InspectorDecorator also works independently without it. The package adds no runtime assembly.
 
 ## License
 
-[MIT](LICENSE.md)
+Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md). See [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
