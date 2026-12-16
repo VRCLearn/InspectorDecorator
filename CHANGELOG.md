@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-16
+
+### Added
 
 - Add selection history and draggable GameObject and asset bookmarks above the native Inspector.
 - Alt-click a component header for a temporary inspector, or Alt-drag to pin it at its original size while preserving the grab point.
@@ -10,3 +16,7 @@
 - Add folding, isolation, toggle and removal shortcuts with optional animations.
 - Customize component headers and use the shared UnityDecorator preferences and language.
 - Include VRCIcons through VPM while keeping the editor assembly independent.
+- Display component artwork from installed icon packs in native Inspector headers and control it independently in preferences.
+
+[Unreleased]: https://github.com/VRCLearn/InspectorDecorator/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/VRCLearn/InspectorDecorator/releases/tag/1.0.0
