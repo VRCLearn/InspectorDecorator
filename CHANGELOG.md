@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - The X shortcut for removing a component is now opt-in, including after an update. It asks for confirmation by default and stays inactive in Play Mode.
+- Align bookmark and component terminology and explain how component windows are counted.
 
 ### Fixed
 

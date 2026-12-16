@@ -49,7 +49,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                     Panel.Toggle("Show Navigation Bar", ref s.navigation);
                     using (new EditorGUI.DisabledScope(!s.navigation))
                         Panel.Toggle("Show Bookmark Names", ref s.showBookmarkNames);
-                    Panel.Tip("Drag GameObjects or assets onto the bar. Drag to reorder, right-click to remove.");
+                    Panel.Tip("Drag objects or assets to bookmark them. Drag to reorder, middle-click to remove.");
                     Panel.Section("Components");
                     Panel.Toggle("Enable Icon Packs", ref s.useComponentIconOverrides);
                     Panel.Toggle("Alt-click to Open, Alt-drag to Pin", ref s.componentWindows);
@@ -57,7 +57,10 @@ namespace VRCLearn.InspectorDecorator.Editor
                     {
                         Panel.Toggle("Allow Multiple Windows per Component", ref s.allowMultipleWindows);
                         using (new EditorGUI.DisabledScope(!s.allowMultipleWindows))
-                            s.windowsPerComponent = Mathf.Max(2, EditorGUI.DelayedIntField(Panel.Input("Windows per Component"), s.windowsPerComponent));
+                            s.windowsPerComponent = Mathf.Max(2, EditorGUI.DelayedIntField(
+                                Panel.Input("Windows per Component",
+                                    "Each tool counts windows separately for each component instance. At the limit, an existing window gets focus."),
+                                s.windowsPerComponent));
                     }
                     Panel.Toggle("Copy Multiple Components", ref s.clipboard);
                     Panel.Toggle("Save Changes in Play Mode", ref s.saveInPlayMode);

@@ -60,13 +60,13 @@ namespace VRCLearn.InspectorDecorator.Editor
             EditorGUI.DrawRect(new Rect(r.x, r.yMax - 5, r.width, 1), new Color(0.5f, 0.5f, 0.5f, 0.24f));
         }
 
-        internal Rect Input(string label)
+        internal Rect Input(string label, string tooltip = null)
         {
             Rect r = Row(23);
             float width = Mathf.Min(132f, r.width * 0.46f);
             r.y += 2;
             r.height = 18;
-            GUI.Label(new Rect(r.x, r.y, r.width - width - 4, 18), SettingsLocalization.Content(label));
+            GUI.Label(new Rect(r.x, r.y, r.width - width - 4, 18), SettingsLocalization.Content(label, tooltip ?? label));
             r.xMin = r.xMax - width;
             return r;
         }
@@ -74,7 +74,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         internal void Toggle(string label, ref bool value, string shortcut = null)
         {
             Rect r = Row(22);
-            var text = SettingsLocalization.Content(label);
+            var text = SettingsLocalization.Content(label, label);
             var check = new Rect(r.xMax - 16, r.y + 2, 16, 18);
             var caption = new Rect(r.x, r.y + 2, Mathf.Max(0, r.width - 20), 18);
             if (shortcut != null)
