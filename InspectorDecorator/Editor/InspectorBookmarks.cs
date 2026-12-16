@@ -21,14 +21,16 @@ namespace VRCLearn.InspectorDecorator.Editor
         {
             public string id;
             public string label;
+            [SerializeField] internal GameObject pending;
             [NonSerialized] internal Object live;
+            internal bool IsTemporary => string.IsNullOrEmpty(id);
             [NonSerialized] private bool missing;
 
             internal Object Resolve()
             {
+                if (IsTemporary) return pending;
                 if (live) return live;
                 if (missing) return null;
-                if (string.IsNullOrEmpty(id)) return null;
                 if (EditorApplication.isPlaying && GlobalObjectId.TryParse(id, out var key) && key.identifierType == 2)
                     live = EditorUtility.InstanceIDToObject(SessionState.GetInt(PlayKey + id, 0));
                 else live = ComponentSnapshot.Resolve(id);
@@ -55,10 +57,9 @@ namespace VRCLearn.InspectorDecorator.Editor
         }
 
         [SerializeField] private List<Bookmark> saved = new List<Bookmark>();
-        [NonSerialized] private readonly List<Bookmark> temporary = new List<Bookmark>();
         [NonSerialized] private string snapshot;
-        internal int Count => saved.Count + temporary.Count;
-        internal Bookmark this[int index] => index < saved.Count ? saved[index] : temporary[index - saved.Count];
+        internal int Count => saved.Count;
+        internal Bookmark this[int index] => saved[index];
         internal static event Action Changed;
 
         private void OnEnable() => snapshot = EditorJsonUtility.ToJson(this);
@@ -69,7 +70,12 @@ namespace VRCLearn.InspectorDecorator.Editor
             EditorApplication.projectChanged += Refresh;
             EditorApplication.playModeStateChanged += SwitchMode;
             EditorApplication.hierarchyChanged += Refresh;
-            EditorSceneManager.sceneSaved += Promote;
+            EditorSceneManager.sceneClosed += _ => Refresh();
+            EditorSceneManager.sceneOpened += (_, __) => Refresh();
+            EditorSceneManager.sceneSaved += scene =>
+            {
+                if (instance.UpdateTemporary(scene)) instance.Store();
+            };
             Undo.undoRedoPerformed += () =>
             {
                 if (instance.snapshot == EditorJsonUtility.ToJson(instance)) return;
@@ -78,6 +84,7 @@ namespace VRCLearn.InspectorDecorator.Editor
                     bookmark.live = null;
                     bookmark.Retry();
                 }
+                instance.UpdateTemporary();
                 instance.Store();
             };
         }
@@ -107,35 +114,51 @@ namespace VRCLearn.InspectorDecorator.Editor
         private static void Refresh()
         {
             foreach (var item in instance.saved) item.Retry();
-            instance.temporary.RemoveAll(b => !b.live);
-            Changed?.Invoke();
+            if (!EditorApplication.isPlayingOrWillChangePlaymode && instance.PruneTemporary())
+                instance.Store();
+            else Changed?.Invoke();
         }
 
-        private static void Promote(Scene scene)
+        private bool PruneTemporary() => saved.RemoveAll(item => item.IsTemporary && !item.pending) != 0;
+
+        private bool UpdateTemporary(Scene? scene = null)
         {
-            var store = instance;
-            bool changed = false;
-            for (int i = 0; i < store.temporary.Count;)
+            bool changed = PruneTemporary();
+            for (int i = saved.Count - 1; i >= 0; --i)
             {
-                var item = store.temporary[i];
-                if (item.live is GameObject go && go && go.scene == scene &&
-                    ComponentSnapshot.SceneIdentity(go) is string key)
+                var item = saved[i];
+                if (!item.IsTemporary || (scene.HasValue && item.pending.scene != scene.Value)) continue;
+                string key = ComponentSnapshot.SceneIdentity(item.pending);
+                if (string.IsNullOrEmpty(key)) continue;
+                if (saved.Exists(other => other.id == key))
+                    saved.RemoveAt(i);
+                else
                 {
                     item.id = key;
-                    store.temporary.RemoveAt(i);
-                    if (!store.saved.Exists(other => other.id == key))
-                        store.saved.Add(item);
-                    changed = true;
+                    item.live = item.pending;
+                    item.label = item.pending.name;
+                    item.pending = null;
                 }
-                else i++;
+                changed = true;
             }
-            if (changed) store.Store();
+            return changed;
         }
 
         private void Store()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(GetFilePath()));
-            Save(true);
+            // Undo needs the complete toolbar order. Only stable identities belong on disk.
+            var ordered = saved;
+            try
+            {
+                if (ordered.Exists(item => item.IsTemporary))
+                    saved = ordered.FindAll(item => !item.IsTemporary);
+                Save(true);
+            }
+            finally
+            {
+                saved = ordered;
+            }
             snapshot = EditorJsonUtility.ToJson(this);
             Changed?.Invoke();
         }
@@ -152,53 +175,50 @@ namespace VRCLearn.InspectorDecorator.Editor
             return null;
         }
 
+        private void RecordBookmarkChange(string action)
+        {
+            Undo.IncrementCurrentGroup();
+            Undo.RegisterCompleteObjectUndo(this, Text(action));
+        }
+
         internal void Add(Object[] objects, int gap)
         {
-            bool dirty = false;
             int index = Mathf.Clamp(gap, 0, saved.Count);
+            int start = index;
             foreach (Object obj in objects)
             {
                 Object value = Candidate(obj);
-                if (!value || temporary.Exists(b => b.live == value)) continue;
+                if (!value) continue;
                 string key = EditorUtility.IsPersistent(value)
                     ? GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() : ComponentSnapshot.SceneIdentity(value);
-                if (string.IsNullOrEmpty(key))
+                bool temporary = string.IsNullOrEmpty(key);
+                if (saved.Exists(b => temporary ? b.pending == value : b.id == key)) continue;
+                if (index == start) RecordBookmarkChange("Add Bookmark");
+                saved.Insert(index++, new Bookmark
                 {
-                    temporary.Add(new Bookmark { label = value.name, live = value });
-                    continue;
-                }
-                if (saved.Exists(b => b.id == key || b.live == value)) continue;
-                if (!dirty) Undo.RecordObject(this, Text("Add Bookmark"));
-                saved.Insert(index++, new Bookmark { id = key, label = value.name, live = value });
-                dirty = true;
+                    id = key, label = value.name, live = value,
+                    pending = temporary ? value as GameObject : null
+                });
             }
-            if (dirty) Store();
-            else Changed?.Invoke();
+            if (index != start) Store();
         }
 
         internal void Move(Bookmark item, int gap)
         {
-            bool transient = temporary.Contains(item);
-            var list = transient ? temporary : saved;
-            int was = list.IndexOf(item);
-            int next = Mathf.Clamp(gap - (transient ? saved.Count : 0), 0, list.Count);
-            if (was < 0 || was == next || was + 1 == next) return;
-            if (!transient) Undo.RecordObject(this, Text("Move Bookmark"));
-            list.RemoveAt(was);
-            list.Insert(next > was ? next - 1 : next, item);
-            if (!transient) Store();
-            else Changed?.Invoke();
+            int was = saved.IndexOf(item);
+            if (was < 0 || gap < 0 || gap > saved.Count || was == gap || was + 1 == gap) return;
+            RecordBookmarkChange("Move Bookmark");
+            saved.RemoveAt(was);
+            saved.Insert(gap > was ? gap - 1 : gap, item);
+            Store();
         }
 
         internal void Remove(Bookmark item)
         {
-            if (temporary.Remove(item)) Changed?.Invoke();
-            else if (saved.Contains(item))
-            {
-                Undo.RecordObject(this, Text("Remove Bookmark"));
-                saved.Remove(item);
-                Store();
-            }
+            if (!saved.Contains(item)) return;
+            RecordBookmarkChange("Remove Bookmark");
+            saved.Remove(item);
+            Store();
         }
     }
 }

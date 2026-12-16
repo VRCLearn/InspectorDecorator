@@ -56,7 +56,7 @@ Alt-click a component header to open its window, then click the pin to keep it o
 | Task | Interaction |
 | --- | --- |
 | Revisit a selection | Use the arrows above the Inspector. Selection history is local to the editor session. |
-| Bookmark a GameObject or asset | Drag it onto the bar, or right-click the bar to add the current selection. Drag to reorder. Right-click an icon to remove it. |
+| Bookmark a GameObject or asset | Drag it onto the bar, or right-click the bar to add the current selection. Drag to reorder. Right-click for **Move to Front** or **Remove Bookmark**. Middle-click to remove. |
 | Open or pin a component | Alt-click its title bar to open a temporary window, preferably to the left of the Inspector. It closes when it loses focus. Click the pin to keep it open, or Alt-drag the title bar to pin a window with the same dimensions as the component. The point you grab stays under the pointer. A collapsed component opens expanded at its original width while the Inspector stays collapsed. |
 | Copy multiple components | Click the copy icon on each desired header. Click again to remove a component from the clipboard. |
 | Add the copied components | Select the destination, then click **Paste Components** below **Add Component**. One Undo reverses the batch. Transform values can only be pasted onto an existing Transform. |
@@ -89,7 +89,7 @@ Under **Components**, each component can have up to three Inspector windows by d
 Preferences and bookmarks are personal to each project.
 
 - `UserSettings/UnityDecorator/InspectorDecorator.Settings.asset` stores preferences.
-- `UserSettings/UnityDecorator/InspectorDecorator.Data.asset` stores bookmarks. Bookmarks in an untitled scene remain temporary until the scene is saved.
+- `UserSettings/UnityDecorator/InspectorDecorator.Data.asset` stores bookmarks. Bookmarks in an untitled scene stay off disk until the first save, retaining their position. Undo and Redo cover adding, reordering and removing bookmarks.
 - Language is shared with other UnityDecorator tools through Unity's EditorPrefs.
 - Play Mode saves use Unity SessionState and are consumed when play ends.
 
