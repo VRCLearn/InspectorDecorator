@@ -7,7 +7,7 @@
         "url": "https://github.com/VRCLearn",
         "email": "vpm@vrclearn.com"
     },
-    "description": "Bookmark objects and assets, pin component windows, paste multiple components and keep Play Mode changes in the Unity Inspector.",
+    "description": "Enhance the Unity Inspector with bookmarks, component pinning, multi-component editing and Play Mode change retention.",
     "infoLink": {
         "url": "https://github.com/VRCLearn/InspectorDecorator",
         "text": "Source and documentation"
@@ -23,16 +23,16 @@
     ],
     "localizations": {
         "zh-CN": {
-            "description": "在 Unity 检视窗口中收藏对象和资源、固定组件浮窗、批量粘贴组件，并保留播放模式下的改动。"
+            "description": "通过收藏、组件固定、多组件编辑和播放模式改动保留增强 Unity 检视窗口。"
         },
         "zh-TW": {
-            "description": "在 Unity 檢視視窗中收藏物件與資產、固定元件浮窗、批次貼上元件，並保留播放模式中的變更。"
+            "description": "透過收藏、固定元件、編輯多個元件及保留播放模式變更，增強 Unity 檢視器。"
         },
         "ja-JP": {
-            "description": "Unity のインスペクターでオブジェクトやアセットをブックマークし、コンポーネントの固定表示や一括貼り付け、再生中の変更の保存ができます。"
+            "description": "ブックマーク、コンポーネントの固定、複数コンポーネントの編集、再生モードでの変更の保持で Unity のインスペクターを拡張します。"
         },
         "ko-KR": {
-            "description": "Unity 인스펙터에서 오브젝트와 에셋을 즐겨찾기에 추가하고, 컴포넌트 창을 고정하거나 여러 컴포넌트를 붙여넣고 플레이 모드의 변경 사항을 유지할 수 있습니다."
+            "description": "북마크, 컴포넌트 고정, 여러 컴포넌트 편집 및 플레이 모드 변경 사항 유지를 통해 Unity 인스펙터를 확장합니다."
         }
     },
     "bannerUrl": "vrclearn-banner.png",
