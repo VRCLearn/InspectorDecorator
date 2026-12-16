@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
 ### Changed
 
 - The X shortcut for removing a component is now opt-in, including after an update. It asks for confirmation by default and stays inactive in Play Mode.
@@ -42,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Include VRCIcons through VPM while keeping the editor assembly independent.
 - Display component artwork from installed icon packs in native Inspector headers and control it independently in preferences.
 
-[Unreleased]: https://github.com/VRCLearn/InspectorDecorator/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/VRCLearn/InspectorDecorator/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/VRCLearn/InspectorDecorator/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/VRCLearn/InspectorDecorator/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/VRCLearn/InspectorDecorator/releases/tag/1.0.0
