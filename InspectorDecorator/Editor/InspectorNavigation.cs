@@ -113,6 +113,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         private Vector2 down;
         private int drop = -1;
         private int pressedControl;
+        private readonly GUIContent iconTooltip = new GUIContent();
         private bool reordering;
         private GUIStyle label;
         private static GUIStyle buttonStyle;
@@ -319,12 +320,23 @@ namespace VRCLearn.InspectorDecorator.Editor
                 GUI.DrawTexture(icon, entry.icon, ScaleMode.ScaleToFit);
             if (rect.width == 22f)
             {
-                GUI.Label(rect, new GUIContent(string.Empty, entry.name.tooltip), GUIStyle.none);
+                iconTooltip.tooltip = entry.name.tooltip;
+                GUI.Label(rect, iconTooltip, GUIStyle.none);
                 return;
             }
             rect.xMin += 26;
             rect.xMax -= 5;
             GUI.Label(rect, entry.name, label);
+        }
+
+        private void ShowEntryMenu(Entry entry)
+        {
+            var menu = new GenericMenu();
+            if (entry.target)
+                menu.AddItem(Content("Reveal Bookmark"), false, entry.item.Open);
+            menu.AddItem(Content("Move to Front"), false, () => InspectorBookmarks.instance.Move(entry.item, 0));
+            menu.AddItem(Content("Remove Bookmark"), false, () => InspectorBookmarks.instance.Remove(entry.item));
+            menu.ShowAsContext();
         }
 
         private void HandleEntry(Entry entry, Rect rect)
@@ -334,12 +346,7 @@ namespace VRCLearn.InspectorDecorator.Editor
             bool inside = rect.Contains(evt.mousePosition);
             if (evt.type == EventType.ContextClick && inside)
             {
-                var menu = new GenericMenu();
-                if (entry.target)
-                    menu.AddItem(Content("Reveal Bookmark"), false, entry.item.Open);
-                menu.AddItem(Content("Move to Front"), false, () => InspectorBookmarks.instance.Move(entry.item, 0));
-                menu.AddItem(Content("Remove Bookmark"), false, () => InspectorBookmarks.instance.Remove(entry.item));
-                menu.ShowAsContext();
+                ShowEntryMenu(entry);
                 evt.Use();
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 2)
