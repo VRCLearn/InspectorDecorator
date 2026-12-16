@@ -8,11 +8,15 @@ namespace VRCLearn.InspectorDecorator.Editor
     internal static class InspectorDecoratorPreferences
     {
         private const string Name = "InspectorDecorator";
+        private const string Root = "Tools/UnityDecorator/" + Name + "/";
+        // Unity can take the parent priority from any child. Keep three consecutive
+        // slots per tool in a high range so independently installed tools stay ordered.
+        private const int Order = 100006;
         private const string Path = "UnityDecorator/" + Name;
         private static readonly DecoratorPanel Panel = new DecoratorPanel(Name,
             UnityDecoratorHome.Inspector, "General", "Visual", "Shortcuts");
 
-        [MenuItem("Tools/UnityDecorator/" + Name + "/Settings", false, 19)]
+        [MenuItem(Root + "Settings", false, Order)]
         private static void Open() => SettingsService.OpenUserPreferences(Path);
 
         [SettingsProvider]
@@ -75,12 +79,40 @@ namespace VRCLearn.InspectorDecorator.Editor
             if (EditorGUI.EndChangeCheck()) InspectorOptions.instance.Persist();
         }
 
+        [MenuItem(Root + "Restore Default Settings…", false, Order + 2)]
         private static void Restore()
         {
             if (EditorUtility.DisplayDialog(Text("Restore Default Settings"),
                     Text("Reset InspectorDecorator preferences? Bookmarks and language will be kept."),
                     Text("Restore"), Text("Cancel")))
                 InspectorOptions.instance.Restore();
+        }
+
+        private const string Locale = Root + "Language/";
+        [MenuItem(Locale + "Auto", false, Order + 1)]
+        private static void Auto() => Language = SettingsLanguage.Auto;
+        [MenuItem(Locale + "English", false, Order + 1)]
+        private static void English() => Language = SettingsLanguage.English;
+        [MenuItem(Locale + "日本語", false, Order + 1)]
+        private static void Japanese() => Language = SettingsLanguage.Japanese;
+        [MenuItem(Locale + "한국어", false, Order + 1)]
+        private static void Korean() => Language = SettingsLanguage.Korean;
+        [MenuItem(Locale + "繁體中文", false, Order + 1)]
+        private static void Traditional() => Language = SettingsLanguage.TraditionalChinese;
+        [MenuItem(Locale + "简体中文", false, Order + 1)]
+        private static void Simplified() => Language = SettingsLanguage.SimplifiedChinese;
+
+        [MenuItem(Locale + "Auto", true)]
+        [MenuItem(Locale + "English", true)]
+        [MenuItem(Locale + "日本語", true)]
+        [MenuItem(Locale + "한국어", true)]
+        [MenuItem(Locale + "繁體中文", true)]
+        [MenuItem(Locale + "简体中文", true)]
+        private static bool CheckLanguage()
+        {
+            for (int i = 0; i < LanguageNames.Length; ++i)
+                Menu.SetChecked(Locale + LanguageNames[i], i == (int)Language);
+            return true;
         }
     }
 }
