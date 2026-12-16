@@ -191,6 +191,12 @@ namespace VRCLearn.InspectorDecorator.Editor
             Check(store[0].id == savedKey && store[0].Resolve() == unsaved, "Redo across scene save retains the persistent ID");
             EditorSceneManager.CloseScene(scene, true);
             Check(store.Count == 3 && !store[0].Resolve(), "Saved bookmarks remain when the scene closes");
+            Undo.PerformUndo();
+            Check(store.Count == 3 && store[0].id == savedKey && store[1].Resolve() == source &&
+                File.ReadAllText(bookmarks).Contains(savedKey), "Undo an older move keeps the closed scene bookmark");
+            Undo.PerformRedo();
+            Check(store.Count == 3 && store[0].id == savedKey && store[1].Resolve() == prefab,
+                "Redo an older move keeps the later bookmark in place");
             // Unity can drop Undo groups on scene close. Exercise an action recorded while it is closed.
             store.Move(store[0], store.Count);
             Check(store.Count == 3 && store[2].id == savedKey, "Reorder a bookmark while the saved scene is closed");

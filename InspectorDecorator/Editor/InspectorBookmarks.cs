@@ -57,12 +57,9 @@ namespace VRCLearn.InspectorDecorator.Editor
         }
 
         [SerializeField] private List<Bookmark> saved = new List<Bookmark>();
-        [NonSerialized] private string snapshot;
         internal int Count => saved.Count;
         internal Bookmark this[int index] => saved[index];
         internal static event Action Changed;
-
-        private void OnEnable() => snapshot = EditorJsonUtility.ToJson(this);
 
         [InitializeOnLoadMethod]
         private static void Watch()
@@ -75,17 +72,6 @@ namespace VRCLearn.InspectorDecorator.Editor
             EditorSceneManager.sceneSaved += scene =>
             {
                 if (instance.UpdateTemporary(scene)) instance.Store();
-            };
-            Undo.undoRedoPerformed += () =>
-            {
-                if (instance.snapshot == EditorJsonUtility.ToJson(instance)) return;
-                foreach (var bookmark in instance.saved)
-                {
-                    bookmark.live = null;
-                    bookmark.Retry();
-                }
-                instance.UpdateTemporary();
-                instance.Store();
             };
         }
 
@@ -121,13 +107,13 @@ namespace VRCLearn.InspectorDecorator.Editor
 
         private bool PruneTemporary() => saved.RemoveAll(item => item.IsTemporary && !item.pending) != 0;
 
-        private bool UpdateTemporary(Scene? scene = null)
+        private bool UpdateTemporary(Scene scene)
         {
             bool changed = PruneTemporary();
             for (int i = saved.Count - 1; i >= 0; --i)
             {
                 var item = saved[i];
-                if (!item.IsTemporary || (scene.HasValue && item.pending.scene != scene.Value)) continue;
+                if (!item.IsTemporary || item.pending.scene != scene) continue;
                 string key = ComponentSnapshot.SceneIdentity(item.pending);
                 if (string.IsNullOrEmpty(key)) continue;
                 if (saved.Exists(other => other.id == key))
@@ -159,7 +145,6 @@ namespace VRCLearn.InspectorDecorator.Editor
             {
                 saved = ordered;
             }
-            snapshot = EditorJsonUtility.ToJson(this);
             Changed?.Invoke();
         }
 
@@ -175,16 +160,111 @@ namespace VRCLearn.InspectorDecorator.Editor
             return null;
         }
 
-        private void RecordBookmarkChange(string action)
+        // Closing an additive scene can discard its Undo groups while leaving older ones intact.
+        // Give Unity the affected bookmarks and their neighbours, never a snapshot of the toolbar.
+        private sealed class BookmarkUndo : ScriptableSingleton<BookmarkUndo>
         {
-            Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(this, Text(action));
+            [Serializable]
+            private sealed class Edit
+            {
+                public Bookmark[] items;
+                public Bookmark left, right;
+                public bool remove, move;
+            }
+
+            [SerializeField] private string edit;
+            [NonSerialized] private string applied;
+
+            private void OnEnable()
+            {
+                applied = edit;
+                Undo.undoRedoPerformed += Replay;
+            }
+
+            private void OnDisable() => Undo.undoRedoPerformed -= Replay;
+
+            // A negative position denotes absence. The destination gap precedes removal of a moved item.
+            internal static void Record(List<Bookmark> list, Bookmark[] items, int from, int gap)
+            {
+                Edit At(int position, int skip)
+                {
+                    int next = position + skip;
+                    return new Edit
+                    {
+                        items = items, remove = position < 0, move = from >= 0 && gap >= 0,
+                        left = position > 0 ? list[position - 1] : null,
+                        right = position >= 0 && next < list.Count ? list[next] : null
+                    };
+                }
+
+                var step = instance;
+                string label = from < 0 ? "Add Bookmark" : gap < 0 ? "Remove Bookmark" : "Move Bookmark";
+                Undo.IncrementCurrentGroup();
+                // Only this serialized edit participates in native Undo. The live list may have newer entries.
+                step.edit = JsonUtility.ToJson(At(from, items.Length));
+                Undo.RecordObject(step, SettingsLocalization.Text(label));
+                step.edit = JsonUtility.ToJson(At(gap, 0));
+                Undo.FlushUndoRecordObjects();
+                step.applied = step.edit;
+            }
+
+            private void Replay()
+            {
+                if (edit == applied) return;
+                applied = edit;
+                var change = JsonUtility.FromJson<Edit>(edit);
+                if (change?.items == null) return;
+                var store = InspectorBookmarks.instance;
+                var list = store.saved;
+                void Resolve(Bookmark item)
+                {
+                    if (item != null && item.IsTemporary && item.pending && ComponentSnapshot.SceneIdentity(item.pending) is string id)
+                    {
+                        item.id = id;
+                        item.live = item.pending;
+                        item.pending = null;
+                    }
+                }
+                Resolve(change.left);
+                Resolve(change.right);
+                int Find(Bookmark entry)
+                {
+                    // JsonUtility may expand an absent neighbour into an empty inline object.
+                    if (entry == null || (entry.IsTemporary && !entry.pending)) return -1;
+                    return list.FindIndex(item => entry.IsTemporary ? item.pending == entry.pending : item.id == entry.id);
+                }
+                var insert = new List<Bookmark>();
+                foreach (var entry in change.items)
+                {
+                    Resolve(entry);
+                    if (entry.IsTemporary && !entry.pending) continue;
+                    int index = Find(entry);
+                    if (change.remove)
+                    {
+                        if (index >= 0) list.RemoveAt(index);
+                    }
+                    else if (change.move)
+                    {
+                        if (index < 0) continue;
+                        insert.Add(list[index]);
+                        list.RemoveAt(index);
+                    }
+                    else if (index < 0) insert.Add(entry);
+                }
+                if (insert.Count != 0)
+                {
+                    int next = Find(change.right);
+                    int previous = Find(change.left);
+                    list.InsertRange(next >= 0 ? next : previous >= 0 ? previous + 1 : list.Count, insert);
+                }
+                store.Store();
+            }
         }
 
         internal void Add(Object[] objects, int gap)
         {
             int index = Mathf.Clamp(gap, 0, saved.Count);
-            int start = index;
+            var added = new List<Bookmark>();
             foreach (Object obj in objects)
             {
                 Object value = Candidate(obj);
@@ -192,22 +272,25 @@ namespace VRCLearn.InspectorDecorator.Editor
                 string key = EditorUtility.IsPersistent(value)
                     ? GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() : ComponentSnapshot.SceneIdentity(value);
                 bool temporary = string.IsNullOrEmpty(key);
-                if (saved.Exists(b => temporary ? b.pending == value : b.id == key)) continue;
-                if (index == start) RecordBookmarkChange("Add Bookmark");
-                saved.Insert(index++, new Bookmark
+                bool Same(Bookmark b) => temporary ? b.pending == value : b.id == key;
+                if (saved.Exists(Same) || added.Exists(Same)) continue;
+                added.Add(new Bookmark
                 {
                     id = key, label = value.name, live = value,
                     pending = temporary ? value as GameObject : null
                 });
             }
-            if (index != start) Store();
+            if (added.Count == 0) return;
+            BookmarkUndo.Record(saved, added.ToArray(), -1, index);
+            saved.InsertRange(index, added);
+            Store();
         }
 
         internal void Move(Bookmark item, int gap)
         {
             int was = saved.IndexOf(item);
             if (was < 0 || gap < 0 || gap > saved.Count || was == gap || was + 1 == gap) return;
-            RecordBookmarkChange("Move Bookmark");
+            BookmarkUndo.Record(saved, new[] { item }, was, gap);
             saved.RemoveAt(was);
             saved.Insert(gap > was ? gap - 1 : gap, item);
             Store();
@@ -215,9 +298,10 @@ namespace VRCLearn.InspectorDecorator.Editor
 
         internal void Remove(Bookmark item)
         {
-            if (!saved.Contains(item)) return;
-            RecordBookmarkChange("Remove Bookmark");
-            saved.Remove(item);
+            int index = saved.IndexOf(item);
+            if (index < 0) return;
+            BookmarkUndo.Record(saved, new[] { item }, index, -1);
+            saved.RemoveAt(index);
             Store();
         }
     }
