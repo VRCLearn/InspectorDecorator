@@ -1,7 +1,7 @@
 {
     "name": "com.vrclearn.inspectordecorator",
     "displayName": "InspectorDecorator",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "unity": "2022.3",
     "description": "Bookmark objects and assets, pin component windows, paste multiple components and keep Play Mode changes in the Unity Inspector.",
     "localizations": {
@@ -50,5 +50,5 @@
     },
     "licensesUrl": "https://github.com/VRCLearn/InspectorDecorator/blob/main/LICENSE.md",
     "changelogUrl": "https://github.com/VRCLearn/InspectorDecorator/blob/main/CHANGELOG.md",
-    "url": "https://github.com/VRCLearn/InspectorDecorator/releases/download/1.0.0/com.vrclearn.inspectordecorator-1.0.0.zip"
+    "url": "https://github.com/VRCLearn/InspectorDecorator/releases/download/1.1.0/com.vrclearn.inspectordecorator-1.1.0.zip"
 }

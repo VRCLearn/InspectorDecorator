@@ -4,6 +4,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Change the shared language and reset InspectorDecorator settings from the Tools menu.
+
+### Changed
+
+- Use UnityDecorator to host the shared preferences page when installed.
+- Keep the InspectorDecorator commands in a consistent order near the end of the Tools menu.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
@@ -18,5 +29,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Include VRCIcons through VPM while keeping the editor assembly independent.
 - Display component artwork from installed icon packs in native Inspector headers and control it independently in preferences.
 
-[Unreleased]: https://github.com/VRCLearn/InspectorDecorator/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/VRCLearn/InspectorDecorator/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/VRCLearn/InspectorDecorator/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/VRCLearn/InspectorDecorator/releases/tag/1.0.0
