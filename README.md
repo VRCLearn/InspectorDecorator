@@ -1,8 +1,57 @@
 # InspectorDecorator
 
-An editor-only extension for the Unity Inspector, part of [UnityDecorator](https://github.com/VRCLearn). Requires Unity 2022.3 or later.
+<a href="https://github.com/VRCLearn/UnityDecorator"><img src="https://raw.githubusercontent.com/VRCLearn/InspectorDecorator/main/Documentation~/UnityDecorator.svg" align="right" width="84" height="60" alt="UnityDecorator"></a>
 
-## Using the Inspector
+[![Latest release](https://img.shields.io/github/v/release/VRCLearn/InspectorDecorator?color=ebcb65)](https://github.com/VRCLearn/InspectorDecorator/releases/latest)
+![Unity 2022.3 or newer](https://img.shields.io/badge/Unity-2022.3%2B-555555)
+[![MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555)](LICENSE.md)
+[![Install via VPM](https://img.shields.io/badge/VPM-Install-ebcb65)](https://vrclearn.github.io/InspectorDecorator/)
+
+Enhance the Unity Inspector with bookmarks, component pinning, multi-component editing and Play Mode change retention.
+
+## Features
+
+- Revisit selections and bookmark objects or assets.
+- Pin component windows and copy several components in one operation.
+- Capture component values during Play Mode and apply them on return to Edit Mode.
+
+## Requirements
+
+Unity **2022.3 or newer**. InspectorDecorator runs only in the Unity Editor. Install one copy per project.
+
+## Installation
+
+### VPM
+
+Open the [VPM repository](https://vrclearn.github.io/InspectorDecorator/), add it to VCC or ALCOMD3, then install **InspectorDecorator**. To add the repository manually, use `https://vrclearn.github.io/InspectorDecorator/index.json`.
+
+VPM also installs [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
+
+### Unity Package Manager
+
+In Package Manager, choose **Add package from git URL** and enter the URL below. Append `#` and a [release tag](https://github.com/VRCLearn/InspectorDecorator/releases) to pin a version.
+
+```text
+https://github.com/VRCLearn/InspectorDecorator.git
+```
+
+For a local checkout, choose **Add package from disk** and select `package.json`.
+
+### UnityPackage
+
+Download the `.unitypackage` from the [latest release](https://github.com/VRCLearn/InspectorDecorator/releases/latest) and import it into Unity. The files appear under `Assets/VRCLearn/InspectorDecorator`.
+
+**UPM and UnityPackage** do not install VPM dependencies. This tool works independently of the other Decorator packages and VRCIcons.
+
+## Getting Started
+
+Open **Tools → UnityDecorator → InspectorDecorator → Settings** or select **UnityDecorator → InspectorDecorator** in Preferences.
+
+Alt-click a component header to open its window, then click the pin to keep it open.
+
+## Usage
+
+### Component actions and bookmarks
 
 | Task | Interaction |
 | --- | --- |
@@ -29,9 +78,9 @@ Focus an Inspector. Hover the component header for single-component actions. Tex
 | A | Toggle an enabled component |
 | X | Remove a component, respecting Transform and required dependencies |
 
-## Preferences and data
+## Preferences and Data
 
-Open **Tools → UnityDecorator → InspectorDecorator → Settings** for navigation, component tools, appearance, animations and shortcuts. The appearance page can hide Help, Presets or the default Script field. Minimal mode shows component actions on hover.
+The appearance page can hide Help, Presets or the default Script field. Minimal mode shows component actions on hover.
 
 Under **Components**, **Enable Icon Packs** is on by default. Turn it off to show the original Unity icons in Inspector headers and floating windows. This preference is independent of HierarchyDecorator.
 
@@ -46,10 +95,18 @@ Preferences and bookmarks are personal to each project.
 
 Restoring defaults keeps bookmarks and language. Custom component inspectors continue to render their own fields. Header integrations rely on Unity Editor internals and should be checked when upgrading Unity.
 
-## Installation
+## UnityDecorator Suite
 
-Add the [VPM repository](https://vrclearn.github.io/InspectorDecorator/) or install the UnityPackage from [Releases](https://github.com/VRCLearn/InspectorDecorator/releases). For a local UPM checkout, use **Add package from disk** in Unity Package Manager and select this repository's `package.json`. VPM installations include VRCIcons 1.0.0 or later. InspectorDecorator also works independently without it. The package adds no runtime assembly.
+| Package | Purpose |
+| --- | --- |
+| [UnityDecorator](https://github.com/VRCLearn/UnityDecorator) | Suite installation, shared preferences and Scene view MSAA |
+| [AnimationDecorator](https://github.com/VRCLearn/AnimationDecorator) | Animator layers, state labels and node colors |
+| [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) | Hierarchy controls, bookmarks and tree guides |
+| **[InspectorDecorator](https://github.com/VRCLearn/InspectorDecorator)** | Component tools, bookmarks and Play Mode edits |
+| [ProjectDecorator](https://github.com/VRCLearn/ProjectDecorator) | Folder colors, icons and navigation |
+
+[VRCIcons](https://github.com/VRCLearn/VRCIcons) is a companion icon library for VRChat and Modular Avatar.
 
 ## License
 
-Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md). See [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
+Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md). See [LICENSE.md](LICENSE.md) for the license declaration and [NOTICE.md](NOTICE.md) for the scope of the grant.
