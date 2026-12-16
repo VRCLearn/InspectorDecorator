@@ -168,6 +168,18 @@ namespace VRCLearn.InspectorDecorator.Editor
             EditorSceneManager.SaveScene(scene, "Assets/BookmarkChecks.unity");
             Check(store.Count == 3 && !string.IsNullOrEmpty(store[2].id) &&
                 ComponentSnapshot.Resolve(store[2].id) == unsaved, "Persist a bookmark on first scene save");
+            const string settingsFile = "UserSettings/UnityDecorator/InspectorDecorator.Settings.asset";
+            InspectorOptions.Current.navigation = false;
+            InspectorOptions.instance.Persist();
+            var custom = File.ReadAllText(settingsFile);
+            InspectorOptions.instance.Restore();
+            Undo.FlushUndoRecordObjects();
+            var reset = File.ReadAllText(settingsFile);
+            Check(InspectorOptions.Current.navigation && store.Count == 3, "Reset preferences preserves bookmarks");
+            Undo.PerformUndo();
+            Check(!InspectorOptions.Current.navigation && File.ReadAllText(settingsFile) == custom, "Undo preferences reset");
+            Undo.PerformRedo();
+            Check(InspectorOptions.Current.navigation && File.ReadAllText(settingsFile) == reset, "Redo preferences reset");
             Note("PASS edit checks");
         }
 

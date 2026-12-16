@@ -75,7 +75,7 @@ namespace VRCLearn.InspectorDecorator.Editor
             { "Focus the Inspector and hover a component header. Shortcuts pause while typing.", new[] { "インスペクターにフォーカスしてヘッダーにマウスを重ねます。文字入力中は無効です。", "인스펙터에 포커스를 두고 컴포넌트 헤더에 마우스를 올리세요. 입력 중에는 단축키가 꺼집니다.", "先讓檢視視窗取得焦點，再將游標移到元件標題列。輸入文字時暫停快速鍵。", "先让检视窗口获得焦点，再把鼠标移到组件标题栏。输入文字时暂停快捷键。" } },
             { "Collapse or Expand All", new[] { "すべて開閉", "모두 접기 또는 펼치기", "全部摺疊或展開", "全部折叠或展开" } },
             { "Expand Only This Component", new[] { "このコンポーネントだけ展開", "이 컴포넌트만 펼치기", "僅展開此元件", "仅展开当前组件" } },
-            { "Reset InspectorDecorator preferences? Bookmarks and language will be kept.", new[] { "InspectorDecorator の設定をリセットしますか？ブックマークと言語は保持されます。", "InspectorDecorator 설정을 초기화할까요? 즐겨찾기와 언어는 유지됩니다.", "要重設 InspectorDecorator 偏好設定嗎？收藏與語言將保留。", "要恢复 InspectorDecorator 的默认设置吗？收藏和语言将保留。" } },
+            { "Restore the default settings for {0}? Your data, language and other tools’ settings will be kept.", new[] { "{0} の設定を既定に戻しますか？データ、言語、他のツールの設定は保持されます。", "{0} 설정을 기본값으로 복원할까요? 데이터, 언어 및 다른 도구의 설정은 유지됩니다.", "要恢復 {0} 的預設設定嗎？將保留個人資料、語言和其他工具的設定。", "要恢复 {0} 的默认设置吗？将保留个人数据、语言和其他工具的设置。" } },
             { "Back", new[] { "戻る", "뒤로", "上一個", "后退" } },
             { "Forward", new[] { "進む", "앞으로", "下一個", "前进" } },
             { "Reveal Bookmark", new[] { "ブックマークを表示", "즐겨찾기 표시", "定位收藏項目", "定位收藏项" } },

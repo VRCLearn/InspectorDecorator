@@ -30,6 +30,17 @@ namespace VRCLearn.InspectorDecorator.Editor
         {
             var s = InspectorOptions.Current;
             int page = Panel.Begin(Restore);
+            switch (Event.current.type)
+            {
+                case EventType.MouseDown:
+                case EventType.MouseDrag:
+                case EventType.MouseUp:
+                case EventType.KeyDown:
+                case EventType.ExecuteCommand:
+                case EventType.DragPerform:
+                    Undo.RecordObject(InspectorOptions.instance, Name);
+                    break;
+            }
             EditorGUI.BeginChangeCheck();
             switch (page)
             {
@@ -83,7 +94,7 @@ namespace VRCLearn.InspectorDecorator.Editor
         private static void Restore()
         {
             if (EditorUtility.DisplayDialog(Text("Restore Default Settings"),
-                    Text("Reset InspectorDecorator preferences? Bookmarks and language will be kept."),
+                    string.Format(Text("Restore the default settings for {0}? Your data, language and other tools’ settings will be kept."), Name),
                     Text("Restore"), Text("Cancel")))
                 InspectorOptions.instance.Restore();
         }

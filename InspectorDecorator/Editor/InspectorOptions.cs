@@ -37,15 +37,33 @@ namespace VRCLearn.InspectorDecorator.Editor
         internal static Options Current => instance.options;
         internal static event Action Changed;
 
+        [NonSerialized] private string snapshot;
+
+        private void OnEnable()
+        {
+            snapshot = EditorJsonUtility.ToJson(this);
+            Undo.undoRedoPerformed += RefreshAfterUndo;
+        }
+
+        private void OnDisable() => Undo.undoRedoPerformed -= RefreshAfterUndo;
+
+        private void RefreshAfterUndo()
+        {
+            if (snapshot != EditorJsonUtility.ToJson(this)) Persist();
+        }
+
         internal void Persist()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(GetFilePath()));
             Save(true);
+            snapshot = EditorJsonUtility.ToJson(this);
             Changed?.Invoke();
         }
 
         internal void Restore()
         {
+            Undo.IncrementCurrentGroup();
+            Undo.RecordObject(this, SettingsLocalization.Text("Restore Default Settings"));
             options = new Options();
             Persist();
         }
