@@ -220,6 +220,19 @@ namespace VRCLearn.InspectorDecorator.Editor
             Check(!InspectorOptions.Current.navigation && File.ReadAllText(settingsFile) == custom, "Undo preferences reset");
             Undo.PerformRedo();
             Check(InspectorOptions.Current.navigation && File.ReadAllText(settingsFile) == reset, "Redo preferences reset");
+            var options = InspectorOptions.Current;
+            Check(!options.deleteShortcut && options.confirmRemoval, "Removal shortcut is opt-in with confirmation");
+            bool asked = false;
+            bool Decline(string title, string message, string yes, string no)
+            {
+                asked = message.Contains(source.name) && message.Contains(ObjectNames.GetInspectorTitle(sample));
+                return false;
+            }
+            Check(!ComponentHeader.ConfirmRemoval(sample, Decline) && !asked, "Disabled shortcut does not ask");
+            options.deleteShortcut = true;
+            Check(!ComponentHeader.ConfirmRemoval(sample, Decline) && asked && sample, "Cancel named component removal");
+            Check(ComponentHeader.ConfirmRemoval(sample, (title, message, yes, no) => true), "Accept named component removal");
+            options.deleteShortcut = false;
             Note("PASS edit checks");
         }
 
@@ -489,20 +502,40 @@ namespace VRCLearn.InspectorDecorator.Editor
                     Mouse(EventType.MouseMove, hovered);
                     Key(KeyCode.A);
                     Check(!source.GetComponent<BoxCollider>().enabled, "A toggles hovered component");
+                    Mouse(EventType.MouseMove, At(TitleFor(source.GetComponent(Sample))));
                     Key(KeyCode.X);
                     Later(() =>
+                    {
+                        Check(source.GetComponent(Sample), "X is inactive by default");
+                        InspectorOptions.Current.deleteShortcut = true;
+                        InspectorOptions.Current.confirmRemoval = false;
+                        Mouse(EventType.MouseMove, hovered);
+                        Key(KeyCode.X);
+                        Later(CheckGuardedRemoval);
+                    });
+
+                    void CheckGuardedRemoval()
                     {
                         Check(source.GetComponent<BoxCollider>(), "X respects required components");
                         var last = At(TitleFor(source.GetComponent(Sample)));
                         Mouse(EventType.MouseMove, last);
-                        Key(KeyCode.X);
+                        Key(KeyCode.X, EventModifiers.Shift);
+                        Key(KeyCode.X, EventModifiers.Control);
+                        Key(KeyCode.X, EventModifiers.Alt);
                         Later(() =>
+                        {
+                            Check(source.GetComponent(Sample), "Modified X never removes a component");
+                            Key(KeyCode.X);
+                            Later(VerifyRemoval, 1.5);
+                        });
+
+                        void VerifyRemoval()
                         {
                             Check(!source.GetComponent(Sample), "X removes hovered component");
                             Undo.PerformUndo();
                             Later(Pin);
-                        }, 1.5);
-                    });
+                        }
+                    }
                 });
             });
         }

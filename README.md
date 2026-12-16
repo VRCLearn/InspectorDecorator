@@ -76,7 +76,9 @@ Focus an Inspector. Hover the component header for single-component actions. Tex
 | Ctrl/Cmd + Shift + E | Collapse all components, or expand all when collapsed |
 | Shift + E | Expand the hovered component and collapse the others |
 | A | Toggle an enabled component |
-| X | Remove a component, respecting Transform and required dependencies |
+| X | Remove the hovered component in Edit Mode. Off by default. Transform and required dependencies are protected. |
+
+Enable **Remove Component** under **Inspector Shortcuts** to use **X**. The confirmation shows the component and GameObject names. **Confirm Before Removing** is on by default. Unity Undo restores the removed component.
 
 ## Preferences and Data
 

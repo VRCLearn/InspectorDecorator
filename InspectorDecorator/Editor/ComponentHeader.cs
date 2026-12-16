@@ -96,13 +96,21 @@ namespace VRCLearn.InspectorDecorator.Editor
                 surface.Notify("This component is required or read-only.");
                 return;
             }
-            bool playing = EditorApplication.isPlaying;
+            if (!ConfirmRemoval(Item, EditorUtility.DisplayDialog) || !IsCurrent) return;
             motion.Remove(() =>
             {
-                if (IsCurrent && node.panel != null && EditorApplication.isPlaying == playing &&
-                    EditorApplication.isPlayingOrWillChangePlaymode == playing)
+                if (IsCurrent && node.panel != null && !EditorApplication.isPlayingOrWillChangePlaymode)
                     ComponentActions.Remove(Item);
             });
+        }
+
+        internal static bool ConfirmRemoval(Component item, Func<string, string, string, string, bool> ask)
+        {
+            var options = InspectorOptions.Current;
+            if (!options.deleteShortcut || EditorApplication.isPlayingOrWillChangePlaymode) return false;
+            return !options.confirmRemoval || ask(Text("Remove Component"),
+                string.Format(Text("Remove {0} from “{1}”?"), ObjectNames.GetInspectorTitle(item), item.gameObject.name),
+                Text("Remove Component"), Text("Cancel"));
         }
 
         private void OnGUI()

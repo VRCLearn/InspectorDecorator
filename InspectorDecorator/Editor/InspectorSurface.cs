@@ -307,7 +307,8 @@ namespace VRCLearn.InspectorDecorator.Editor
             bool isolate = options.isolate && e.keyCode == KeyCode.E && e.shiftKey && !e.actionKey;
             bool plain = !e.actionKey && !e.shiftKey && !e.ctrlKey && !e.commandKey;
             bool toggle = plain && options.toggle && e.keyCode == KeyCode.A;
-            bool remove = plain && options.delete && e.keyCode == KeyCode.X;
+            bool remove = plain && options.deleteShortcut && e.keyCode == KeyCode.X &&
+                !EditorApplication.isPlayingOrWillChangePlaymode;
             if (!(all || isolate || toggle || remove) || headers.Count == 0) return;
             // Scrolling and folding can move a header out from under a stationary
             // pointer. In particular, never delete the previously hovered row.

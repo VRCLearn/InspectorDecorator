@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- The X shortcut for removing a component is now opt-in, including after an update. It asks for confirmation by default and stays inactive in Play Mode.
+
 ### Fixed
 
 - Keep unsaved scene bookmarks in toolbar order and Undo history without writing temporary entries to disk. Saving the scene makes them permanent in place.

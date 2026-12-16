@@ -84,7 +84,10 @@ namespace VRCLearn.InspectorDecorator.Editor
                         Application.platform == RuntimePlatform.OSXEditor ? "Cmd + Shift + E" : "Ctrl + Shift + E");
                     Panel.Toggle("Expand Only This Component", ref s.isolate, "Shift + E");
                     Panel.Toggle("Toggle Component", ref s.toggle, "A");
-                    Panel.Toggle("Remove Component", ref s.delete, "X");
+                    Panel.Toggle("Remove Component", ref s.deleteShortcut, "X");
+                    using (new EditorGUI.DisabledScope(!s.deleteShortcut))
+                        Panel.Toggle("Confirm Before Removing", ref s.confirmRemoval);
+                    Panel.Tip("X is off by default and unavailable in Play Mode.");
                     break;
             }
             if (EditorGUI.EndChangeCheck()) InspectorOptions.instance.Persist();

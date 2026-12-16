@@ -45,6 +45,8 @@ namespace VRCLearn.InspectorDecorator.Editor
             var box = source.GetComponent<BoxCollider>();
             InspectorOptions.instance.Restore();
             var settings = InspectorOptions.Current;
+            settings.deleteShortcut = true;
+            settings.confirmRemoval = false;
             settings.hidePresets = settings.hideHelp = settings.hideScript = true;
             InspectorOptions.instance.Persist();
             var bookmarks = InspectorBookmarks.instance;

@@ -24,7 +24,8 @@ namespace VRCLearn.InspectorDecorator.Editor
             public bool collapseAll = true;
             public bool isolate = true;
             public bool toggle = true;
-            public bool delete = true;
+            public bool deleteShortcut;
+            public bool confirmRemoval = true;
             public bool animateFolds = true;
             public bool animateRemoval = true;
             public bool minimal;

@@ -69,6 +69,8 @@ namespace VRCLearn.InspectorDecorator.Editor
         internal static bool Remove(Component item)
         {
             if (!Removable(item)) return false;
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName(Text("Remove Component"));
             Undo.DestroyObjectImmediate(item);
             return !item;
         }
