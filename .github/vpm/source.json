@@ -35,7 +35,11 @@
             "description": "북마크, 컴포넌트 고정, 여러 컴포넌트 편집 및 플레이 모드 변경 사항 유지를 통해 Unity 인스펙터를 확장합니다."
         }
     },
-    "bannerUrl": "vrclearn-banner.png",
-    "bannerDarkUrl": "vrclearn-banner-dark.png",
-    "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png"
+    "theme": {
+        "color": "#EBCB65",
+        "variant": "tonal-spot"
+    },
+    "bannerUrl": "unitydecorator-banner.png",
+    "bannerDarkUrl": "unitydecorator-banner-dark.png",
+    "faviconUrl": "favicon.png"
 }
