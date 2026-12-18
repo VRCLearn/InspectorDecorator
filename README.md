@@ -1,6 +1,6 @@
 # InspectorDecorator
 
-<a href="https://github.com/VRCLearn/UnityDecorator"><img src="https://raw.githubusercontent.com/VRCLearn/InspectorDecorator/main/Documentation~/UnityDecorator.svg" align="right" width="84" height="60" alt="UnityDecorator"></a>
+<a href="https://github.com/VRCLearn/UnityDecorator"><img src="https://raw.githubusercontent.com/VRCLearn/InspectorDecorator/main/Packages/com.vrclearn.inspectordecorator/Documentation~/UnityDecorator.svg" align="right" width="84" height="60" alt="UnityDecorator"></a>
 
 [![Latest release](https://img.shields.io/github/v/release/VRCLearn/InspectorDecorator?color=ebcb65)](https://github.com/VRCLearn/InspectorDecorator/releases/latest)
 ![Unity 2022.3 or newer](https://img.shields.io/badge/Unity-2022.3%2B-555555)
@@ -32,10 +32,10 @@ VPM also installs [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or late
 In Package Manager, choose **Add package from git URL** and enter the URL below. Append `#` and a [release tag](https://github.com/VRCLearn/InspectorDecorator/releases) to pin a version.
 
 ```text
-https://github.com/VRCLearn/InspectorDecorator.git
+https://github.com/VRCLearn/InspectorDecorator.git?path=/Packages/com.vrclearn.inspectordecorator
 ```
 
-For a local checkout, choose **Add package from disk** and select `package.json`.
+For a local checkout, choose **Add package from disk** and select `Packages/com.vrclearn.inspectordecorator/package.json`.
 
 ### UnityPackage
 
