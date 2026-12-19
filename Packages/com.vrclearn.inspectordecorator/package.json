@@ -48,7 +48,6 @@
     "vpmDependencies": {
         "com.vrclearn.vrcicons": ">=1.0.0"
     },
-    "licensesUrl": "https://github.com/VRCLearn/InspectorDecorator/blob/main/README.md#license",
     "changelogUrl": "https://github.com/VRCLearn/InspectorDecorator/blob/main/CHANGELOG.md",
     "url": "https://github.com/VRCLearn/InspectorDecorator/releases/download/1.2.0/com.vrclearn.inspectordecorator-1.2.0.zip"
 }
