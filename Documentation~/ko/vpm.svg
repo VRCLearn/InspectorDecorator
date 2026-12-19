@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="162" height="48" viewBox="0 0 162 48" lang="ko">
   <title>VPM으로 설치</title>
   <style>
-    rect { fill:none; stroke:#707974 }
-    path { stroke:#725900 }
-    text { fill:#725900 }
+    rect { fill:none; stroke:#7d7667 }
+    path { stroke:#715c0c }
+    text { fill:#715c0c }
     @media (prefers-color-scheme: dark) {
-      rect { fill:none; stroke:#89938e }
-      path { stroke:#f5d276 }
-      text { fill:#f5d276 }
+      rect { fill:none; stroke:#979080 }
+      path { stroke:#e1c46d }
+      text { fill:#e1c46d }
     }
   </style>
   <rect x="2.5" y="4.5" width="157" height="39" rx="19.5"/>
