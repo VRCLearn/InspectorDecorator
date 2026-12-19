@@ -1,33 +1,46 @@
-# InspectorDecorator
+<p align="center">
+  <a href="https://github.com/VRCLearn/UnityDecorator"><img src="Packages/com.vrclearn.inspectordecorator/Documentation~/UnityDecorator.svg" width="84" alt="UnityDecorator"></a>
+</p>
 
-<a href="https://github.com/VRCLearn/UnityDecorator"><img src="https://raw.githubusercontent.com/VRCLearn/InspectorDecorator/main/Packages/com.vrclearn.inspectordecorator/Documentation~/UnityDecorator.svg" align="right" width="84" height="60" alt="UnityDecorator"></a>
+<p align="center">
+  <strong>English</strong> &nbsp; · &nbsp; <a href="Documentation~/README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="Documentation~/README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-TW.md">繁體中文</a>
+</p>
 
-[![Latest release](https://img.shields.io/github/v/release/VRCLearn/InspectorDecorator?color=ebcb65)](https://github.com/VRCLearn/InspectorDecorator/releases/latest)
-![Unity 2022.3 or newer](https://img.shields.io/badge/Unity-2022.3%2B-555555)
-[![MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555)](#license)
-[![Install via VPM](https://img.shields.io/badge/VPM-Install-ebcb65)](https://vrclearn.github.io/InspectorDecorator/)
+<h1 align="center"><img src="Documentation~/overview.svg" width="100%" alt="InspectorDecorator · Selection history and bookmarks. Pin, copy and paste components."></h1>
 
-Enhance the Unity Inspector with bookmarks, component pinning, multi-component editing and Play Mode change retention.
+<p align="center">
+  <a href="#install-via-git"><img src="Documentation~/upm.svg" alt="Install via Git"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="Documentation~/download.svg" alt="Download .unitypackage"></a>
+  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="Documentation~/vpm.svg" alt="Install with VPM"></a>
+</p>
+
+<p align="center">Unity 2022.3+ &nbsp; · &nbsp; Editor only &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#usage">User guide</a></p>
 
 ## Features
 
-- Revisit selections and bookmark objects or assets.
-- Pin component windows and copy several components in one operation.
-- Capture component values during Play Mode and apply them on return to Edit Mode.
+### Selection history and bookmarks
 
-## Requirements
+Use the arrows to revisit selections. Drag objects or assets to the top bar to bookmark them, or **right-click the bar** to add the current selection.
 
-Unity **2022.3 or newer**. InspectorDecorator runs only in the Unity Editor. Install one copy per project.
+<p align="center"><img src="Documentation~/bookmarks.svg" alt="Selection history and bookmarks"></p>
+
+### Floating component inspectors
+
+**Alt-click a component header** to open its inspector. Click the pin to keep it open when focus changes. **Alt-drag** the header to open a pinned window directly.
+
+<p align="center"><img src="Documentation~/pin.svg" alt="Floating component inspectors"></p>
+
+### Multi-component clipboard
+
+Click the **copy icon** on each component you want. Select a destination and use **Paste Components** to add them together. One Undo reverses the batch.
+
+<p align="center"><img src="Documentation~/clipboard.svg" alt="Multi-component clipboard"></p>
 
 ## Installation
 
-### VPM
+Requires **Unity 2022.3 or newer**. Install once per project. The tools run only in the Editor.
 
-Open the [VPM repository](https://vrclearn.github.io/InspectorDecorator/), add it to VCC or ALCOMD3, then install **InspectorDecorator**. To add the repository manually, use `https://vrclearn.github.io/InspectorDecorator/index.json`.
-
-VPM also installs [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
-
-### Unity Package Manager
+### Install via Git
 
 In Package Manager, choose **Add package from git URL** and enter the URL below. Append `#` and a [release tag](https://github.com/VRCLearn/InspectorDecorator/releases) to pin a version.
 
@@ -37,21 +50,36 @@ https://github.com/VRCLearn/InspectorDecorator.git?path=/Packages/com.vrclearn.i
 
 For a local checkout, choose **Add package from disk** and select `Packages/com.vrclearn.inspectordecorator/package.json`.
 
-### UnityPackage
+### VPM & UnityPackage
+
+**Using VCC or ALCOMD3?** [Add the VPM repository](https://vrclearn.github.io/InspectorDecorator/), then install **InspectorDecorator** in your project. VPM includes [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
+
+<details>
+<summary><strong>Manual VPM repository URL</strong></summary>
+
+Copy this URL into your package manager.
+
+```text
+https://vrclearn.github.io/InspectorDecorator/index.json
+```
+
+</details>
+
+<details>
+<summary><strong>UnityPackage · direct download</strong></summary>
 
 Download the `.unitypackage` from the [latest release](https://github.com/VRCLearn/InspectorDecorator/releases/latest) and import it into Unity. The files appear under `Assets/VRCLearn/InspectorDecorator`.
 
+</details>
+
 **UPM and UnityPackage** do not install VPM dependencies. This tool works independently of the other Decorator packages and VRCIcons.
-
-## Getting Started
-
-Open **Tools → UnityDecorator → InspectorDecorator → Settings** or select **UnityDecorator → InspectorDecorator** in Preferences.
-
-Alt-click a component header to open its window, then click the pin to keep it open.
 
 ## Usage
 
-### Component actions and bookmarks
+Open **Tools → UnityDecorator → InspectorDecorator → Settings** or select **UnityDecorator → InspectorDecorator** in Preferences.
+
+<details>
+<summary><strong>Component actions and bookmarks</strong></summary>
 
 | Task | Interaction |
 | --- | --- |
@@ -67,7 +95,10 @@ Alt-click a component header to open its window, then click the pin to keep it o
 
 The clipboard preserves the copied values. When adding components together, references between those components and references to their owner are remapped to the destination. Incompatible additions and missing scene links cancel the batch. Play-only objects and references cannot be kept.
 
-### Keyboard shortcuts
+</details>
+
+<details>
+<summary><strong>Keyboard shortcuts</strong></summary>
 
 Focus an Inspector. Hover the component header for single-component actions. Text editing and multi-object editing keep their native controls.
 
@@ -80,7 +111,10 @@ Focus an Inspector. Hover the component header for single-component actions. Tex
 
 Enable **Remove Component** under **Inspector Shortcuts** to use **X**. The confirmation shows the component and GameObject names. **Confirm Before Removing** is on by default. Unity Undo restores the removed component.
 
-## Preferences and Data
+</details>
+
+<details>
+<summary><strong>Preferences and Data</strong></summary>
 
 The appearance page can hide Help, Presets or the default Script field. Minimal mode shows component actions on hover.
 
@@ -97,17 +131,11 @@ Preferences and bookmarks are personal to each project.
 
 Restoring defaults keeps bookmarks and language. Custom component inspectors continue to render their own fields. Header integrations rely on Unity Editor internals and should be checked when upgrading Unity.
 
+</details>
+
 ## UnityDecorator Suite
 
-| Package | Purpose |
-| --- | --- |
-| [UnityDecorator](https://github.com/VRCLearn/UnityDecorator) | Suite installation, shared preferences and Scene view MSAA |
-| [AnimationDecorator](https://github.com/VRCLearn/AnimationDecorator) | Animator layers, state labels and node colors |
-| [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) | Hierarchy controls, bookmarks and tree guides |
-| **[InspectorDecorator](https://github.com/VRCLearn/InspectorDecorator)** | Component tools, bookmarks and Play Mode edits |
-| [ProjectDecorator](https://github.com/VRCLearn/ProjectDecorator) | Folder colors, icons and navigation |
-
-[VRCIcons](https://github.com/VRCLearn/VRCIcons) is a companion icon library for VRChat and Modular Avatar.
+[**UnityDecorator**](https://github.com/VRCLearn/UnityDecorator) · [ProjectDecorator](https://github.com/VRCLearn/ProjectDecorator) · [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) · [AnimationDecorator](https://github.com/VRCLearn/AnimationDecorator) · [VRCIcons](https://github.com/VRCLearn/VRCIcons)
 
 ## License
 
