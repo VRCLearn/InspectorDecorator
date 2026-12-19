@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> &nbsp; · &nbsp; <a href="Documentation~/README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="Documentation~/README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-TW.md">繁體中文</a>
+  <strong>English</strong> &nbsp; · &nbsp; <a href="docs/README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <a href="docs/README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <a href="docs/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="docs/README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="Documentation~/overview.svg" width="100%" alt="InspectorDecorator · Selection history and bookmarks. Pin, copy and paste components."></h1>
+<h1 align="center"><img src="docs/assets/demos/en-US/overview.svg" width="100%" alt="InspectorDecorator · Selection history and bookmarks. Pin, copy and paste components."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="Documentation~/upm.svg" alt="Install via Git"></a>
-  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="Documentation~/download.svg" alt="Download .unitypackage"></a>
-  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="Documentation~/vpm.svg" alt="Install with VPM"></a>
+  <a href="#install-via-git"><img src="docs/assets/buttons/en-US/upm.svg" alt="Install via Git"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="docs/assets/buttons/en-US/download.svg" alt="Download .unitypackage"></a>
+  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="docs/assets/buttons/en-US/vpm.svg" alt="Install with VPM"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; Editor only &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#usage">User guide</a></p>
@@ -22,19 +22,19 @@
 
 Use the arrows to revisit selections. Drag objects or assets to the top bar to bookmark them, or **right-click the bar** to add the current selection.
 
-<p align="center"><img src="Documentation~/bookmarks.svg" alt="Selection history and bookmarks"></p>
+<p align="center"><img src="docs/assets/demos/en-US/bookmarks.svg" alt="Selection history and bookmarks"></p>
 
 ### Floating component inspectors
 
 **Alt-click a component header** to open its inspector. Click the pin to keep it open when focus changes. **Alt-drag** the header to open a pinned window directly.
 
-<p align="center"><img src="Documentation~/pin.svg" alt="Floating component inspectors"></p>
+<p align="center"><img src="docs/assets/demos/en-US/pin.svg" alt="Floating component inspectors"></p>
 
 ### Multi-component clipboard
 
 Click the **copy icon** on each component you want. Select a destination and use **Paste Components** to add them together. One Undo reverses the batch.
 
-<p align="center"><img src="Documentation~/clipboard.svg" alt="Multi-component clipboard"></p>
+<p align="center"><img src="docs/assets/demos/en-US/clipboard.svg" alt="Multi-component clipboard"></p>
 
 ## Installation
 

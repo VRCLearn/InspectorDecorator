@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a> &nbsp; · &nbsp; <strong>한국어</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <strong>한국어</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="ko/overview.svg" width="100%" alt="InspectorDecorator · 선택 기록과 북마크. 컴포넌트 고정과 복사, 붙여넣기."></h1>
+<h1 align="center"><img src="assets/demos/ko-KR/overview.svg" width="100%" alt="InspectorDecorator · 선택 기록과 북마크. 컴포넌트 고정과 복사, 붙여넣기."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="ko/upm.svg" alt="Git으로 설치"></a>
-  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="ko/download.svg" alt=".unitypackage 다운로드"></a>
-  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="ko/vpm.svg" alt="VPM으로 설치"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ko-KR/upm.svg" alt="Git으로 설치"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="assets/buttons/ko-KR/download.svg" alt=".unitypackage 다운로드"></a>
+  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="assets/buttons/ko-KR/vpm.svg" alt="VPM으로 설치"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; 에디터 전용 &nbsp; · &nbsp; <a href="#installation">설치</a> &nbsp; · &nbsp; <a href="#usage">사용 안내</a></p>
@@ -22,19 +22,19 @@
 
 화살표로 이전 선택을 다시 확인하세요. 오브젝트나 에셋을 위쪽 바에 드래그하거나 **바를 우클릭**해 현재 선택을 북마크에 추가하세요.
 
-<p align="center"><img src="ko/bookmarks.svg" alt="선택 기록과 북마크"></p>
+<p align="center"><img src="assets/demos/ko-KR/bookmarks.svg" alt="선택 기록과 북마크"></p>
 
 ### 플로팅 인스펙터
 
 **Alt 키를 누른 채 컴포넌트 헤더를 클릭**해 별도 창을 엽니다. 핀을 누르면 포커스를 옮겨도 창이 유지됩니다. **Alt 키를 누른 채 드래그**하면 바로 고정됩니다.
 
-<p align="center"><img src="ko/pin.svg" alt="플로팅 인스펙터"></p>
+<p align="center"><img src="assets/demos/ko-KR/pin.svg" alt="플로팅 인스펙터"></p>
 
 ### 여러 컴포넌트 복사
 
 원하는 헤더마다 **복사 아이콘**을 클릭하세요. 대상을 선택하고 **컴포넌트 붙여넣기**로 한꺼번에 추가합니다. 실행 취소 한 번으로 모두 되돌릴 수 있습니다.
 
-<p align="center"><img src="ko/clipboard.svg" alt="여러 컴포넌트 복사"></p>
+<p align="center"><img src="assets/demos/ko-KR/clipboard.svg" alt="여러 컴포넌트 복사"></p>
 
 <a id="installation" name="installation"></a>
 

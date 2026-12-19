@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <strong>日本語</strong> &nbsp; · &nbsp; <a href="README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <strong>日本語</strong> &nbsp; · &nbsp; <a href="README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="ja/overview.svg" width="100%" alt="InspectorDecorator · 選択履歴とブックマーク。 コンポーネントの固定とコピー。"></h1>
+<h1 align="center"><img src="assets/demos/ja-JP/overview.svg" width="100%" alt="InspectorDecorator · 選択履歴とブックマーク。 コンポーネントの固定とコピー。"></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="ja/upm.svg" alt="Git でインストール"></a>
-  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="ja/download.svg" alt=".unitypackage をダウンロード"></a>
-  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="ja/vpm.svg" alt="VPM でインストール"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ja-JP/upm.svg" alt="Git でインストール"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="assets/buttons/ja-JP/download.svg" alt=".unitypackage をダウンロード"></a>
+  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="assets/buttons/ja-JP/vpm.svg" alt="VPM でインストール"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; エディター専用 &nbsp; · &nbsp; <a href="#installation">インストール</a> &nbsp; · &nbsp; <a href="#usage">使い方</a></p>
@@ -22,19 +22,19 @@
 
 矢印で選択履歴を移動します。オブジェクトやアセットを上部バーにドラッグするか、**バーを右クリック** して現在の選択を登録します。
 
-<p align="center"><img src="ja/bookmarks.svg" alt="選択履歴とブックマーク"></p>
+<p align="center"><img src="assets/demos/ja-JP/bookmarks.svg" alt="選択履歴とブックマーク"></p>
 
 ### フローティングインスペクター
 
 **コンポーネントの見出しを Alt＋クリック** すると別ウィンドウで開きます。ピンを押すとフォーカスを移しても閉じません。**Alt＋ドラッグ** すると最初から固定されます。
 
-<p align="center"><img src="ja/pin.svg" alt="フローティングインスペクター"></p>
+<p align="center"><img src="assets/demos/ja-JP/pin.svg" alt="フローティングインスペクター"></p>
 
 ### 複数コンポーネントのコピー
 
 各見出しの **コピーアイコン** をクリックします。貼り付け先を選び、**コンポーネントを貼り付け** でまとめて追加できます。1 回の Undo で元に戻せます。
 
-<p align="center"><img src="ja/clipboard.svg" alt="複数コンポーネントのコピー"></p>
+<p align="center"><img src="assets/demos/ja-JP/clipboard.svg" alt="複数コンポーネントのコピー"></p>
 
 <a id="installation" name="installation"></a>
 

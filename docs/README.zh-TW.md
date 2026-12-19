@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <strong>繁體中文</strong>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <a href="README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <strong>繁體中文</strong>
 </p>
 
-<h1 align="center"><img src="zh-TW/overview.svg" width="100%" alt="InspectorDecorator · 選取記錄與收藏。 固定視窗，批次複製及貼上元件。"></h1>
+<h1 align="center"><img src="assets/demos/zh-TW/overview.svg" width="100%" alt="InspectorDecorator · 選取記錄與收藏。 固定視窗，批次複製及貼上元件。"></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="zh-TW/upm.svg" alt="透過 Git 安裝"></a>
-  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="zh-TW/download.svg" alt="下載 .unitypackage"></a>
-  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="zh-TW/vpm.svg" alt="透過 VPM 安裝"></a>
+  <a href="#install-via-git"><img src="assets/buttons/zh-TW/upm.svg" alt="透過 Git 安裝"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="assets/buttons/zh-TW/download.svg" alt="下載 .unitypackage"></a>
+  <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="assets/buttons/zh-TW/vpm.svg" alt="透過 VPM 安裝"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; 僅限編輯器 &nbsp; · &nbsp; <a href="#installation">安裝</a> &nbsp; · &nbsp; <a href="#usage">使用指南</a></p>
@@ -22,19 +22,19 @@
 
 使用箭頭瀏覽選取記錄。將物件或資產拖曳到頂端工具列即可加入收藏，也可以**右鍵點選工具列**加入目前選取的項目。
 
-<p align="center"><img src="zh-TW/bookmarks.svg" alt="選取記錄與收藏"></p>
+<p align="center"><img src="assets/demos/zh-TW/bookmarks.svg" alt="選取記錄與收藏"></p>
 
 ### 浮動元件檢查器
 
 **按住 Alt 點選元件標題列**，即可在獨立視窗檢視和編輯元件。點選圖釘可讓視窗在失去焦點後保持開啟。**按住 Alt 拖曳標題列**可直接固定視窗。
 
-<p align="center"><img src="zh-TW/pin.svg" alt="浮動元件檢查器"></p>
+<p align="center"><img src="assets/demos/zh-TW/pin.svg" alt="浮動元件檢查器"></p>
 
 ### 批次複製與貼上
 
 依序點選所需元件標題列上的**複製圖示**。選取目標物件後，點選 **貼上元件** 批次新增元件。一次復原即可還原整批操作。
 
-<p align="center"><img src="zh-TW/clipboard.svg" alt="批次複製與貼上"></p>
+<p align="center"><img src="assets/demos/zh-TW/clipboard.svg" alt="批次複製與貼上"></p>
 
 <a id="installation" name="installation"></a>
 
