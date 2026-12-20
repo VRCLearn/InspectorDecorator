@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="204" height="48" viewBox="0 0 204 48" lang="ja-JP">
   <title>VPM でインストール</title>
   <style>
-    rect { fill:none; stroke:#7d7667 }
-    path { stroke:#715c0c }
-    text { fill:#715c0c }
+    rect { fill:#715c0c;  }
+    path { stroke:#ffffff }
+    text { fill:#ffffff }
     @media (prefers-color-scheme: dark) {
-      rect { fill:none; stroke:#979080 }
-      path { stroke:#e1c46d }
-      text { fill:#e1c46d }
+      rect { fill:#e1c46d;  }
+      path { stroke:#3c2f00 }
+      text { fill:#3c2f00 }
     }
   </style>
-  <rect x="2.5" y="4.5" width="199" height="39" rx="19.5"/>
+  <rect x="2" y="4" width="200" height="40" rx="20"/>
   <path transform="translate(18 15) scale(.75)" d="M5 12h14M12 5v14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="44" y="29" font-family="Roboto,Segoe UI,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing=".1">VPM でインストール</text>
 </svg>
