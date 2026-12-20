@@ -9,9 +9,9 @@
 <h1 align="center"><img src="assets/demos/ja-JP/overview.svg" width="100%" alt="InspectorDecorator · 選択履歴とブックマーク。 コンポーネントの固定とコピー。"></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="assets/buttons/ja-JP/upm.svg" alt="Git でインストール"></a>
-  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="assets/buttons/ja-JP/download.svg" alt=".unitypackage をダウンロード"></a>
   <a href="https://vrclearn.github.io/InspectorDecorator/"><img src="assets/buttons/ja-JP/vpm.svg" alt="VPM でインストール"></a>
+  <a href="https://github.com/VRCLearn/InspectorDecorator/releases/latest"><img src="assets/buttons/ja-JP/download.svg" alt=".unitypackage をダウンロード"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ja-JP/upm.svg" alt="Git でインストール"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; エディター専用 &nbsp; · &nbsp; <a href="#installation">インストール</a> &nbsp; · &nbsp; <a href="#usage">使い方</a></p>
