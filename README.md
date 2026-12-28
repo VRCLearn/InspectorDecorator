@@ -40,6 +40,8 @@ Click the **copy icon** on each component you want. Select a destination and use
 
 ## Install via Git
 
+Git and UnityPackage installs use Unity icons by default. To enable icon packs, install [EditorIcons](https://github.com/VRCLearn/EditorIcons) and a pack such as VRCIcons.
+
 In Unity, choose **Window → Package Manager → + → Add package from git URL**, paste the URL below and select **Add**.
 
 ```text

@@ -48,6 +48,12 @@
             "packages": [
                 "com.vrclearn.vrcicons"
             ]
+        },
+        {
+            "url": "https://vrclearn.github.io/EditorIcons/index.json",
+            "packages": [
+                "com.vrclearn.editoricons"
+            ]
         }
     ]
 }
