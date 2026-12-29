@@ -33,7 +33,6 @@
     "bannerUrl": "website/banner.png",
     "bannerDarkUrl": "website/banner-dark.png",
     "faviconUrl": "website/favicon.png",
-    "stableOnly": true,
     "githubRepos": [
         {
             "repo": "VRCLearn/InspectorDecorator",
